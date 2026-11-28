@@ -1,0 +1,185 @@
+{
+ "cells": {
+  "classification/BUS-UCLM": {
+   "train_q": 469,
+   "train_img": 469,
+   "train_slots": 469,
+   "hold_q": 52,
+   "hold_img": 52,
+   "hold_slots": 52,
+   "overlap": 0
+  },
+  "classification/BUSI": {
+   "train_q": 562,
+   "train_img": 562,
+   "train_slots": 562,
+   "hold_q": 62,
+   "hold_img": 62,
+   "hold_slots": 62,
+   "overlap": 0
+  },
+  "classification/CMMD": {
+   "train_q": 3226,
+   "train_img": 2576,
+   "train_slots": 6452,
+   "hold_q": 357,
+   "hold_img": 286,
+   "hold_slots": 714,
+   "overlap": 0
+  },
+  "classification/bcn20000": {
+   "train_q": 2574,
+   "train_img": 7127,
+   "train_slots": 7127,
+   "hold_q": 286,
+   "hold_img": 797,
+   "hold_slots": 797,
+   "overlap": 0
+  },
+  "classification/bone_marrow": {
+   "train_q": 650,
+   "train_img": 650,
+   "train_slots": 650,
+   "hold_q": 72,
+   "hold_img": 72,
+   "hold_slots": 72,
+   "overlap": 0
+  },
+  "classification/dental": {
+   "train_q": 3786,
+   "train_img": 631,
+   "train_slots": 3786,
+   "hold_q": 420,
+   "hold_img": 70,
+   "hold_slots": 420,
+   "overlap": 0
+  },
+  "classification/fundus": {
+   "train_q": 1242,
+   "train_img": 621,
+   "train_slots": 1242,
+   "hold_q": 138,
+   "hold_img": 69,
+   "hold_slots": 138,
+   "overlap": 0
+  },
+  "classification/iugc": {
+   "train_q": 1171,
+   "train_img": 1171,
+   "train_slots": 1171,
+   "hold_q": 131,
+   "hold_img": 131,
+   "hold_slots": 131,
+   "overlap": 0
+  },
+  "classification/neojaundice": {
+   "train_q": 536,
+   "train_img": 1608,
+   "train_slots": 1608,
+   "hold_q": 60,
+   "hold_img": 180,
+   "hold_slots": 180,
+   "overlap": 0
+  },
+  "classification/retino": {
+   "train_q": 1002,
+   "train_img": 1002,
+   "train_slots": 1002,
+   "hold_q": 111,
+   "hold_img": 111,
+   "hold_slots": 111,
+   "overlap": 0
+  },
+  "counting/neurips22cell": {
+   "train_q": 900,
+   "train_img": 900,
+   "train_slots": 900,
+   "hold_q": 100,
+   "hold_img": 100,
+   "hold_slots": 100,
+   "overlap": 0
+  },
+  "detection/BUS-UCLM-det": {
+   "train_q": 196,
+   "train_img": 196,
+   "train_slots": 196,
+   "hold_q": 22,
+   "hold_img": 22,
+   "hold_slots": 22,
+   "overlap": 0
+  },
+  "detection/BUSI-det": {
+   "train_q": 450,
+   "train_img": 450,
+   "train_slots": 450,
+   "hold_q": 50,
+   "hold_img": 50,
+   "hold_slots": 50,
+   "overlap": 0
+  },
+  "detection/iugc": {
+   "train_q": 4634,
+   "train_img": 2317,
+   "train_slots": 4634,
+   "hold_q": 516,
+   "hold_img": 258,
+   "hold_slots": 516,
+   "overlap": 0
+  },
+  "multi-label classification/chestdr": {
+   "train_q": 3490,
+   "train_img": 3490,
+   "train_slots": 3490,
+   "hold_q": 388,
+   "hold_img": 388,
+   "hold_slots": 388,
+   "overlap": 0
+  },
+  "multi-label classification/periapical": {
+   "train_q": 2925,
+   "train_img": 1457,
+   "train_slots": 2925,
+   "hold_q": 315,
+   "hold_img": 162,
+   "hold_slots": 315,
+   "overlap": 0
+  },
+  "regression/boneresorption": {
+   "train_q": 631,
+   "train_img": 631,
+   "train_slots": 631,
+   "hold_q": 70,
+   "hold_img": 70,
+   "hold_slots": 70,
+   "overlap": 0
+  },
+  "regression/iugc": {
+   "train_q": 4634,
+   "train_img": 2317,
+   "train_slots": 4634,
+   "hold_q": 516,
+   "hold_img": 258,
+   "hold_slots": 516,
+   "overlap": 0
+  },
+  "report_generation/IU_XRay": {
+   "train_q": 7016,
+   "train_img": 4256,
+   "train_slots": 14032,
+   "hold_q": 781,
+   "hold_img": 472,
+   "hold_slots": 1562,
+   "overlap": 0
+  }
+ },
+ "train_unique": 30035,
+ "hold_unique": 3343,
+ "cross_overlap": 0,
+ "source": {
+  "train_deck": "j26_train_mix.jsonl md5 945c62ec81fe8835ca1d752a0c5904fd",
+  "holdout_deck": "j26_holdout.jsonl md5 fe43237b3412e3ef0f2f7c778395ba58",
+  "box": "mbz-yaqub /data/ugrip2026/journal/data",
+  "date": "2026-11-28",
+  "definitions": "questions = deck rows (after cleaning/exclusions, as trained/scored); *_img = unique image paths per cell (decks already capped at 4 images/question); *_slots = image references; train_unique/hold_unique = deduplicated across all cells; cross_overlap = images in both train and holdout"
+ }
+}
