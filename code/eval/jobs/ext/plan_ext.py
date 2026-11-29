@@ -51,13 +51,29 @@ def main():
     (here / "setup.txt").write_text(hdr + "# SETUP decks only: format/parser check, not a result.\n"
                                     + "\n".join(j for _, j in setup) + "\n")
     test = jobs("test", SEEDS)
-    chains = [[], [], []]
-    for i, (_, j) in enumerate(test):          # round-robin: each chain mixes backbones and arms
-        chains[i % 3].append(j)
+    # Balance the 3 chains by expected run time (longest first onto the least-loaded chain).
+    # Seconds per question measured on the setup run (29 Nov, 3 jobs at once, model load included).
+    spq = {("omni", "q35", "zsbare"): 14.5, ("omni", "mg15", "zsbare"): 7.1, ("rex", "q35", "zsbare"): 8.4,
+           ("rex", "mg15", "zsbare"): 4.7, ("omni", "q35", "zsprompt"): 0.65, ("omni", "mg15", "zsprompt"): 0.85,
+           ("rex", "q35", "zsprompt"): 1.0, ("rex", "mg15", "zsprompt"): 2.2, ("omni", "q35", "adapter"): 0.65,
+           ("omni", "mg15", "adapter"): 0.65, ("rex", "q35", "adapter"): 1.41, ("rex", "mg15", "adapter"): 0.97}
+    nq = {"omni": 12971, "rex": 3376}
+
+    def cost(j):
+        p = j.split()[0].split("_")            # ext_<ds>_test_<bb>_<arm>[_s<seed>]
+        arm = p[4] if p[4].startswith("zs") else "adapter"
+        return spq[(p[1], p[3], arm)] * nq[p[1]]
+
+    chains, load = [[], [], []], [0.0, 0.0, 0.0]
+    for j in sorted((j for _, j in test), key=cost, reverse=True):
+        k = load.index(min(load))
+        chains[k].append(j); load[k] += cost(j)
     for k, c in enumerate(chains, 1):
-        (here / f"test_chain{k}.txt").write_text(hdr + f"# TEST decks, chain {k}/3. Run once, after setup is settled.\n"
-                                                 + "\n".join(c) + "\n")
-    print(f"setup jobs {len(setup)}; test jobs {len(test)} -> chains {[len(c) for c in chains]}")
+        (here / f"test_chain{k}.txt").write_text(
+            hdr + f"# TEST decks, chain {k}/3 (expected {load[k - 1] / 3600:.0f} h). Run once, after setup is settled.\n"
+            + "\n".join(c) + "\n")
+    print(f"setup jobs {len(setup)}; test jobs {len(test)} -> chains {[len(c) for c in chains]}, "
+          f"expected hours {[round(x / 3600) for x in load]}")
 
 
 if __name__ == "__main__":

@@ -8,7 +8,11 @@ Answer mapping (Tausifa: "map 'letter + option text' answers to the letter", eve
      "B: ...", "Answer: B") gives that letter, but only when the letter is one of the options;
   3. otherwise an answer equal to one option's text (case, spaces and end punctuation ignored)
      gives that option's letter;
-  4. anything else is unparsed and counts as wrong (reported separately).
+  4. free text (mostly zero-shot; added after the setup run on 29 Nov, before any test run): the last
+     explicit answer statement ("the answer is **C**", "\boxed{C}"), else a single letter written with
+     its own option text ("**B. Lungs**"); an output that lists two or more options with their texts
+     counts only through an explicit statement (see letter_of);
+  5. anything else is unparsed and counts as wrong (reported separately).
 No other cleanup. The rule is fixed on the setup questions before the test run.
 
   python omni_score.py --pred <eval out_dir>/cls.jsonl --deck omni_test.jsonl --out <out_dir>/omni_metrics.json
@@ -44,13 +48,39 @@ def to_letter(text, options):
     return by_text.get(norm(t))
 
 
+# Free-text answers (mostly zero-shot), added after the setup run (29 Nov, before any test run):
+# an explicit answer statement ("the answer is **C**", "Answer: C. Chest", "\boxed{C}"); the last one wins
+STATED = re.compile(r"(?:answer\s*(?:is|:)\s*(?:option\s*)?[\*\(\[\s]*|\\boxed\{\s*)([A-H])(?![A-Za-z])", re.I)
+
+
+def _stated(raw, options):
+    return [m.group(1).upper() for m in STATED.finditer(raw) if m.group(1).upper() in options]
+
+
+def _with_text(raw, options):
+    """Letters written together with their own option text, e.g. "**B. Lungs**"."""
+    low = re.sub(r"\s+", " ", raw.lower())
+    return {L for L, txt in options.items()
+            if norm(txt) and re.search(rf"(?<![a-z]){L.lower()}[\.\):] ?\**\s*{re.escape(norm(txt))}", low)}
+
+
 def letter_of(pred, options):
-    for cand in (pred.get("Answer"), pred.get("raw_output"),
-                 (pred.get("raw_output") or "").strip().splitlines()[0] if (pred.get("raw_output") or "").strip() else None):
+    """Order: (0) an output that lists two or more options with their texts (it repeats the question)
+    counts only through an explicit answer statement; (1) the rules of to_letter on the parsed answer,
+    the raw output and its first line; (2) the last explicit answer statement ("the answer is **C**",
+    "\\boxed{C}"); (3) a single letter written with its own option text anywhere ("**B. Lungs**").
+    Steps 0, 2 and 3 were added after the setup run (29 Nov), before any test run."""
+    raw = pred.get("raw_output") or ""
+    stated, listed = _stated(raw, options), _with_text(raw, options)
+    if len(listed) >= 2:
+        return stated[-1] if stated else None
+    for cand in (pred.get("Answer"), raw, raw.strip().splitlines()[0] if raw.strip() else None):
         L = to_letter(cand, options)
         if L:
             return L
-    return None
+    if stated:
+        return stated[-1]
+    return listed.pop() if len(listed) == 1 else None
 
 
 def main():
