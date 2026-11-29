@@ -1,9 +1,24 @@
 # Status
 
-**Updated 2026-11-23.** Plan: `PLAN.md` v2 (team and rules: §7). Numbers: `results/LEDGER.md`.
+**Updated 2026-11-28.** Plan: `PLAN.md` v2 (team and rules: §7). Numbers: `results/LEDGER.md`.
 Runs: `results/RUNS.csv`. New teammates: `KICKSTART.md`.
 
 ## Where we are
+- **External eval (Tausifa 28 Nov; branch `external-eval`) — data ready, waiting for GPU 1** (held by another
+  user's job, Tausifa asking). Inference only, all arms x seeds + ZS, both backbones. Box data:
+  `/data/ugrip2026/journal/people/taha/ext/` (decks in `decks/`). **OmniMedVQA** (open-access, 42 sources): image
+  overlap check vs all FLARE images (hash -> 64px corr -> interior high-pass; `code/external/omni_overlap*.py`):
+  only ISIC2019 overlaps (1859/1860 = BCN20000) -> excluded (Tausifa agreed). 100 setup questions set aside first;
+  test = 12,971 questions, <=250/source, seed 20261128 (primary diagnosis+grading 6,360 / 33 sources; secondary
+  6,611 / 41). FLARE lettered format; scorer `omni_score.py` (letter / letter+text / option text -> letter).
+  **ReXGradient-160K** (licence: only what is needed): archive is one zstd tar sorted by patient ID, so streamed the
+  first 2 of 10 parts, kept test/valid images, then deleted all but the selected 1,714. 1,000 test studies (one per
+  patient, frontal+lateral where available; site/sex mix matches the full test) + 100 valid (setup). Tausifa:
+  same task as training, so findings are split into FLARE's IU regions by a keyword rule (`report_regions.py`;
+  on original IU reports 97.9% of FLARE's verbatim sentences land in FLARE's region) and asked with FLARE's own IU
+  questions: test 999 studies / 3,376 questions, setup 330. GREEN env `people/taha/envs/green` (torch 2.7.1+cu128,
+  green_score @29567040 --no-deps), model in `ext/green/`; `code/eval/score_green.py`. **Next (GPU):** GREEN repro
+  test (`ext/green/test_repro.py`), setup runs on both setup decks to fix format/parser, then the one test run.
 - **F4 forced decoding done 27 Nov 02:44** (Tausifa's 25 Nov spec; LEDGER 2026-11-27 F4; table
   `results/format_analysis_f4_forced.md`; 38 runs rc=0, `runs/f4/`, code `2742679`, analysis `03fd179`). Forcing
   removes the large deficits (detection adapter on both backbones, MedGemma ML), which were format lock-in; the small

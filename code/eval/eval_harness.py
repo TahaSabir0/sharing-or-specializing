@@ -193,7 +193,9 @@ def main():
     ap.add_argument("--backbone", choices=sorted(backbones.BACKBONES), default=backbones.DEFAULT_BACKBONE)
     ap.add_argument("--base_model", default=None, help="default: the backbone's model on the box")
     ap.add_argument("--data", required=True, help="journal eval deck (j26_holdout.jsonl, j26_devselect.jsonl)")
-    ap.add_argument("--surface", required=True, choices=["holdout", "dev", "devselect", "valpub"],
+    ap.add_argument("--surface", required=True, choices=["holdout", "dev", "devselect", "valpub",
+                                                          "ext_omni_setup", "ext_omni_test",
+                                                          "ext_rex_setup", "ext_rex_test"],
                     help="label of the evaluation surface (PLAN rule: always labelled)")
     ap.add_argument("--out_dir", required=True)
     ap.add_argument("--tasks", default="", help="comma list of tasks or short names; default all")
