@@ -5,6 +5,10 @@ Same statistics as the paper (code/analysis/bootstrap.py `seeds`): two-level pai
 resample seeds, then items (identical item resamples for both arms), statistic = mean over the
 sampled seeds; p by the shift method; Holm across the external comparisons of one backbone
 (the 4 rows below; the Holm over both backbones' 8 rows is written too).
+Added 2 Dec (after the OmniMedVQA test results, before any ReXGradient adapter result): a second
+contrast, Shared − ZS-prompt (zero-shot is one deterministic run, so only items are resampled on its
+side), with its own Holm family; and --rows, to run the finished rows only (Holm is then over fewer
+rows than the final table: rerun with all four rows when every run is scored).
 
 Rows and their item scores (every run must cover exactly the same items, else it stops):
   omni_primary    OmniMedVQA diagnosis + grading: accuracy per source, mean over sources;
@@ -17,6 +21,7 @@ Inputs per eval dir: omni_metrics_items.jsonl (omni_score.py), crimson_per_sampl
 (crimson_box.sh), green_metrics_per_sample.jsonl (score_green.py).
 
   python code/analysis/ext_bootstrap.py --runs /data/ugrip2026/journal/runs/ext --out results/ext [--B 10000]
+      [--rows omni_primary omni_secondary]
 """
 import argparse
 import json
@@ -28,6 +33,11 @@ import numpy as np
 ARMS = ["zsbare", "zsprompt", "shared", "taskX", "shared48", "hydraT", "hydraR"]
 SEEDS = ["1337", "2026", "42"]
 ROWS = ["omni_primary", "omni_secondary", "rex_crimson", "rex_green"]
+CONTRASTS = [("taskX", "shared"), ("shared", "zsprompt")]   # (B, A): statistic B − A
+
+
+def ckey(b, a):
+    return f"{b}_minus_{a}"
 
 
 def load_items(d, row):
@@ -89,13 +99,15 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--B", type=int, default=10000)
     ap.add_argument("--seed", type=int, default=20261128)
+    ap.add_argument("--rows", nargs="+", choices=ROWS, default=ROWS)
     a = ap.parse_args()
+    rows = [r for r in ROWS if r in a.rows]
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
-    res = {"B": a.B, "seed": a.seed, "backbones": {}}
+    res = {"B": a.B, "seed": a.seed, "rows": rows, "backbones": {}}
     all_p = {}
     for bb in ("q35", "mg15"):
         R = {}
-        for row in ROWS:
+        for row in rows:
             ds = row.split("_")[0]
             ref_ids = labels = None
             scores = {}
@@ -111,25 +123,29 @@ def main():
             cell = {arm: {"mean": float(np.mean([des.stat(x) for x in v])),
                           "sd": float(np.std([des.stat(x) for x in v], ddof=1)) if len(v) > 1 else None,
                           "per_seed": [des.stat(x) for x in v]} for arm, v in scores.items()}
-            rng = np.random.default_rng(a.seed)
-            A, Bv = scores["shared"], scores["taskX"]
-            point = cell["taskX"]["mean"] - cell["shared"]["mean"]
-            diffs = np.empty(a.B)
-            for b in range(a.B):
-                sa, sb = rng.integers(0, len(A), len(A)), rng.integers(0, len(Bv), len(Bv))
-                d = des.draw(rng)
-                diffs[b] = np.mean([des.stat(Bv[i], d) for i in sb]) - np.mean([des.stat(A[i], d) for i in sa])
-            cen = diffs - diffs.mean()
-            p = float(min(1.0, (np.abs(cen) >= abs(point)).mean() + 1.0 / (a.B + 1)))
-            R[row] = {"n_items": len(ref_ids), "n_units": len(des.keys), "arms": cell,
-                      "taskX_minus_shared": {"diff": point, "ci95": [float(np.quantile(diffs, .025)),
-                                                                      float(np.quantile(diffs, .975))], "p": p}}
-            all_p[(bb, row)] = p
-        for row, ph in holm({r: R[r]["taskX_minus_shared"]["p"] for r in ROWS}).items():
-            R[row]["taskX_minus_shared"]["p_holm_backbone"] = ph
+            R[row] = {"n_items": len(ref_ids), "n_units": len(des.keys), "arms": cell}
+            for cb, ca in CONTRASTS:
+                rng = np.random.default_rng(a.seed)
+                A, Bv = scores[ca], scores[cb]
+                point = cell[cb]["mean"] - cell[ca]["mean"]
+                diffs = np.empty(a.B)
+                for b in range(a.B):
+                    sa, sb = rng.integers(0, len(A), len(A)), rng.integers(0, len(Bv), len(Bv))
+                    d = des.draw(rng)
+                    diffs[b] = np.mean([des.stat(Bv[i], d) for i in sb]) - np.mean([des.stat(A[i], d) for i in sa])
+                cen = diffs - diffs.mean()
+                p = float(min(1.0, (np.abs(cen) >= abs(point)).mean() + 1.0 / (a.B + 1)))
+                R[row][ckey(cb, ca)] = {"diff": point, "ci95": [float(np.quantile(diffs, .025)),
+                                                                 float(np.quantile(diffs, .975))], "p": p}
+                all_p.setdefault(ckey(cb, ca), {})[(bb, row)] = p
+        for cb, ca in CONTRASTS:
+            k = ckey(cb, ca)
+            for row, ph in holm({r: R[r][k]["p"] for r in rows}).items():
+                R[row][k]["p_holm_backbone"] = ph
         res["backbones"][bb] = R
-    for (bb, row), ph in holm(all_p).items():
-        res["backbones"][bb][row]["taskX_minus_shared"]["p_holm_all8"] = ph
+    for k, ps in all_p.items():
+        for (bb, row), ph in holm(ps).items():
+            res["backbones"][bb][row][k]["p_holm_all"] = ph
     json.dump(res, open(out / "ext_results.json", "w"), indent=1)
 
     names = {"omni_primary": "OmniMedVQA (diagnosis + grading)", "omni_secondary": "OmniMedVQA (other types)",
@@ -137,13 +153,14 @@ def main():
     lines = []
     for bb, R in res["backbones"].items():
         lines += [f"\n### {bb}\n", "| Row | ZS-bare | ZS-prompt | Shared | TaskLoRA | Shared r48 | Hydra-T | Hydra-R | "
-                  "TaskLoRA − Shared [95% CI] | p (Holm) |", "|" + "---|" * 10]
-        for row in ROWS:
+                  "TaskLoRA − Shared [95% CI] | p / Holm | Shared − ZS-prompt [95% CI] | p / Holm |", "|" + "---|" * 12]
+        for row in rows:
             c = R[row]["arms"]
             f = lambda k: f"{c[k]['mean']:.3f}" + (f" ± {c[k]['sd']:.3f}" if c[k]["sd"] is not None else "")
-            t = R[row]["taskX_minus_shared"]
-            lines.append(f"| {names[row]} | " + " | ".join(f(k) for k in ARMS) +
-                         f" | {t['diff']:+.3f} [{t['ci95'][0]:+.3f}, {t['ci95'][1]:+.3f}] | {t['p_holm_backbone']:.3f} |")
+            cs = [R[row][ckey(cb, ca)] for cb, ca in CONTRASTS]
+            lines.append(f"| {names[row]} | " + " | ".join(f(k) for k in ARMS) + "".join(
+                f" | {t['diff']:+.3f} [{t['ci95'][0]:+.3f}, {t['ci95'][1]:+.3f}] | {t['p']:.4f} / {t['p_holm_backbone']:.4f}"
+                for t in cs) + " |")
     (out / "ext_results.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
 

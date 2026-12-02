@@ -1,9 +1,19 @@
 # Status
 
-**Updated 2026-11-30.** Plan: `PLAN.md` v2 (team and rules: §7). Numbers: `results/LEDGER.md`.
+**Updated 2026-12-02.** Plan: `PLAN.md` v2 (team and rules: §7). Numbers: `results/LEDGER.md`.
 Runs: `results/RUNS.csv`. New teammates: `KICKSTART.md`.
 
 ## Where we are
+- **External test, 2 Dec 09:00: OmniMedVQA done** (34/34 runs scored; LEDGER 2026-12-02; bootstrap on the 2
+  OmniMedVQA rows, branch `ext-omni-results`, `results/ext/`). Every adapter below ZS-prompt on unseen sources
+  (Shared − ZS-prompt −0.12 Qwen / −0.06 MedGemma on diagnosis+grading, p<0.001); TaskLoRA vs Shared level;
+  Shared r48 collapses (out-of-option letters). **In the paper repo** (Tausifa 2 Dec: add OmniMedVQA now, leave
+  room for ReXGradient): Experiments/Results §External Test, Tables XIII–XIV with ReXGradient `	odo` cells,
+  Discussion, Limitations, 3 bib entries (check them). **ReXGradient:** evals 51/68 done (ETA tonight 2 Dec);
+  scoring is the bottleneck (~8 h per run per worker, 2/34 scored); watcher `runs/ext/add_score_workers.sh`
+  (PID 4087987, log `add_score_workers.log`) adds 3 score workers when the eval chains exit -> all scored ~4-5 Dec.
+  Then rerun `ext_bootstrap.py` with all 4 rows (Holm over 4) and fill the paper's `	odo`s (tables, results
+  paragraph, discussion, conclusion + abstract sentence).
 - **External eval (Tausifa 28 Nov) — TEST RUN LAUNCHED 30 Nov 00:49 UAE** (box `deba80d`; merged from
   `external-eval`). 3 eval chains (`code/eval/jobs/ext/test_chain{1,2,3}.txt`, 68 jobs, batch 1, ~67 h each by
   setup timings -> ETA ~2-3 Dec) + 2 score workers (`run_ext_score_chain.sh`: omni accuracy, CRIMSON, GREEN as runs
