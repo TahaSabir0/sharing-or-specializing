@@ -1,11 +1,14 @@
 # Status
 
-**Updated 2026-12-02.** Plan: `PLAN.md` v2 (team and rules: §7). Numbers: `results/LEDGER.md`.
+**Updated 2026-12-03.** Plan: `PLAN.md` v2 (team and rules: §7). Numbers: `results/LEDGER.md`.
 Runs: `results/RUNS.csv`. New teammates: `KICKSTART.md`.
 
 ## Where we are
+- **3 Dec: moving to a Mac.** Everything is on GitHub; `main` has all records. Only open branch: `format-analysis`
+  has one WIP commit (`format_paper.py` table formatting tweaks, unfinished, not merged). Worktrees, `~/.claude`
+  (memory notes) and SSH keys for the box are local to the old Windows machine and must be set up again.
 - **External test, 2 Dec 09:00: OmniMedVQA done** (34/34 runs scored; LEDGER 2026-12-02; bootstrap on the 2
-  OmniMedVQA rows, branch `ext-omni-results`, `results/ext/`). Every adapter below ZS-prompt on unseen sources
+  OmniMedVQA rows, `results/ext/`; branch `ext-omni-results` merged into `main` 3 Dec). Every adapter below ZS-prompt on unseen sources
   (Shared − ZS-prompt −0.12 Qwen / −0.06 MedGemma on diagnosis+grading, p<0.001); TaskLoRA vs Shared level;
   Shared r48 collapses (out-of-option letters). **In the paper repo** (Tausifa 2 Dec: add OmniMedVQA now, leave
   room for ReXGradient): Experiments/Results §External Test, Tables XIII–XIV with ReXGradient `	odo` cells,
