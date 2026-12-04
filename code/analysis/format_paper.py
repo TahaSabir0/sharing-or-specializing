@@ -44,8 +44,8 @@ def add_holm(result):
 
 
 def num(v, d=2):
-    if abs(v) < 0.5 * 10 ** -d:  # rounds to zero: keep the sign of a negative value
-        return ('$-$' if v < 0 else '') + f'{0:.{d}f}'
+    if abs(v) < 0.5 * 10 ** -d:
+        return '0.00' if d == 2 else f'{0:.{d}f}'
     s = f'{v:+.{d}f}'
     return s.replace('+', '$+$').replace('-', '$-$')
 
@@ -58,8 +58,7 @@ def ci(b):
 
 
 def star(b):
-    """Zero-width star so starred and plain numbers stay aligned in right-aligned columns."""
-    return '\\rlap{$^*$}' if b and b.get('p_holm_targets') is not None and b['p_holm_targets'] < 0.05 else ''
+    return '$^*$' if b and b.get('p_holm_targets') is not None and b['p_holm_targets'] < 0.05 else ''
 
 
 def lock_color(v):
@@ -100,48 +99,38 @@ def lockin_table(result):
 
 
 def negative_table(result):
-    """Single-column table in the style of the paper's other tables: the CI of the well-formed mu sits
-    under its value in small type (as in Table X), so no extra column and no staggering."""
-    short_name = {'q35': 'Qwen', 'mg15': 'MedGemma'}
     lines = []
     for bb in ('q35', 'mg15'):
         b = result['backbones'][bb]
         cells = [(k, c) for k, c in b['cells'].items()
                  if 'mu' in c and c['mu']['mean'] is not None and c['mu']['mean'] < NEG_THRESHOLD]
         cells.sort(key=lambda kc: kc[1]['mu']['mean'])
-        lines.append(r'\multicolumn{7}{l}{\textit{' + short_name[bb] + r'}} \\')
+        lines.append(f'\\multicolumn{{7}}{{l}}{{\\textit{{{NAME[bb]}}}}} \\\\')
         for k, c in cells:
             s, t = k.split('->')
             src = next(x for x in TASKS if SHORT[x] == s)
             tgt = next(x for x in TASKS if SHORT[x] == t)
-            under = f'{100 * c["under_cardinality"]["mean"]:.0f}' if 'under_cardinality' in c else ''
+            under = f'{100 * c["under_cardinality"]["mean"]:.0f}' if 'under_cardinality' in c else '---'
             f3 = c['f3']
-            b3 = c.get('f3_bootstrap')
-            ok = 'mu_valid' in f3 and f3['mu_valid']['mean'] is not None and not f3['descriptive_only']
-            wf = num(f3['mu_valid']['mean']) + star(b3) if ok else '---'
-            swap = num(c['f7a_mu_swap_locked']['mean']) + star(c.get('f7a_bootstrap'))
-            cols = [CAP[src] + r'$\to$' + CAP[tgt], f'{100 * c["lock_in"]["mean"]:.0f}', under,
-                    num(c['mu']['mean']), swap, wf, f'{100 * f3["pct_valid"]["mean"]:.0f}']
-            lines.append(' & '.join(cols) + (r' \\[-3pt]' if ok else r' \\'))
-            if ok:  # CI tucked under its value in small type (as Table X)
-                lines.append(r' & & & & & {\scriptsize ' + ci(b3) + r'} & \\[1pt]')
-        if bb == 'q35':
-            lines.append(r'\midrule')
+            if 'mu_valid' in f3 and f3['mu_valid']['mean'] is not None and not f3['descriptive_only']:
+                f3s = f'{num(f3["mu_valid"]["mean"])} {ci(c.get("f3_bootstrap"))}{star(c.get("f3_bootstrap"))}'
+            else:
+                f3s = '(too few)'
+            lines.append(f'{CAP[src]} $\\to$ {CAP[tgt]} & {100 * c["lock_in"]["mean"]:.0f} & {under} & '
+                         f'{num(c["mu"]["mean"])} & {num(c["f7a_mu_swap_locked"]["mean"])} {ci(c.get("f7a_bootstrap"))}{star(c.get("f7a_bootstrap"))} & '
+                         f'{f3s} & {100 * f3["pct_valid"]["mean"]:.0f} \\\\')
+        lines.append('\\midrule' if bb == 'q35' else '')
     return '\n'.join([
-        r'\begin{table}[!t]',
-        r'\caption{Negative transfer cells ($\mu<-0.05$) and how much is format: lock-in and',
-        r'under-cardinality (\% of answers), $\mu$ on all answers, after the swap, and on well-formed',
-        r'answers [95\% CI], and the share of questions kept (\%). Mean over three seeds; $^*$: differs from 0',
-        r'after Holm correction (two-level paired bootstrap).}',
-        r'\label{tab:lockin_cells}', r'\centering', r'\small', r'\setlength{\tabcolsep}{3.5pt}',
-        r'\begin{tabular}{lcccccc}', r'\toprule',
-        r'Pair & Lock & Under & $\mu$ & Swap & Well-formed & Kept \\',
-        r'\midrule', *lines, r'\bottomrule', r'\end{tabular}',
-        '',
-        r'\vspace{2pt}',
-        r'\parbox{\columnwidth}{\footnotesize Under: one label where the gold answer has two or more',
-        r'(multi-label targets). ---: under 30 questions or 20\% in the target format.}',
-        r'\end{table}'])
+        '\\begin{table*}[!t]',
+        '\\caption{Negative transfer cells ($\\mu<-0.05$) and how much of each is format. Lock-in and',
+        'under-cardinality (one label where the gold answer has two or more) in \\% of answers. Swap: $\\mu$ after',
+        'replacing locked-in answers with the zero-shot model\'s answers. Well-formed: $\\mu$ on the questions',
+        'answered in the target format only, with the share kept. 95\\% CIs from a two-level paired bootstrap',
+        '($B=10{,}000$); $^*$: differs from 0 after Holm correction across the targets of each adapter.}',
+        '\\label{tab:lockin_cells}', '\\centering', '\\small', '\\setlength{\\tabcolsep}{5pt}',
+        '\\begin{tabular}{lcccccc}', '\\toprule',
+        'Pair & Lock-in & Under-card. & $\\mu$ & $\\mu$ after swap & $\\mu$ on well-formed & Kept (\\%) \\\\',
+        '\\midrule', *[l for l in lines if l], '\\bottomrule', '\\end{tabular}', '\\end{table*}'])
 
 
 def distribution_table(result):
