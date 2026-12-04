@@ -80,3 +80,46 @@ No transcript saved.
   him recently.
 
 Raw: `10-22-2026.txt`.
+
+### 2026-11-21 — Check-in (Tausifa Jan Saleem, Taha, Veronika)
+
+**Status reported:**
+- All runs done except E9 (supervision scaling, remaining seeds), expected done **Tue 24 Nov
+  2026**. E6 dropped (Taha: not needed).
+- Headline so far: under the shared base recipe (PLAN.md §1), shared vs. specialist adapters
+  show no clear winner. The challenge-era specialist edge came from extra per-adapter tuning.
+
+**Decisions:**
+- Story: cite the challenge paper's specialist advantage, then show it came from per-task
+  tuning; with matched recipes the shared adapter generalises. The paper's aim is to explain
+  when and where specialists start to pay off (data amount, E9). Tausifa agreed.
+- GPU: Tausifa asked Ahmed to keep access one more week; another week after that is fine if
+  needed. Taha suggests giving it up after QA and asking again later if a new question needs
+  compute.
+
+**Mentor guidance / technical:**
+- Table 4 (zero-shot): add a **ZS-bare** column next to ZS-prompt.
+- Transfer matrix (E3): check output format when an adapter is scored on a task it wasn't
+  trained for (e.g. a classification adapter on detection). Report how many answers are
+  badly formatted, and rerun the full transfer analysis on only the well-formatted answers.
+- Tausifa: try **constrained decoding** to force the format for this analysis. It was never
+  used in the challenge, because specialists never gave badly formatted output. This
+  changes decoding (PLAN.md §1), so it is a logged deviation/side analysis.
+- Taha: Qwen's medical ability is not well documented (top challenge teams didn't use Qwen),
+  so the paper adds that too.
+
+**Action items:**
+- Taha: update Overleaf with the latest manuscript (updated in the repo, not yet pushed to
+  Overleaf), as soon as possible.
+- Taha: add ZS-bare column; E3 format-error counts + well-formatted-only matrix; scope
+  constrained decoding.
+- Taha: once experiments finish, propose a meeting time. Likely Fri 27 Nov (US evening /
+  Sat morning UAE); Taha travels from Tue night 24 Nov for Thanksgiving.
+- Tausifa: start shaping the paper once experiments are done.
+- Veronika: nothing new; waiting for results, ready to help with analysis.
+
+**Open questions / blockers:**
+- Alberto didn't join; status unknown.
+- How to do constrained decoding (method, tooling) is still open.
+
+Raw: `11-21-2026.txt` (from `FLARE work (2).docx`).

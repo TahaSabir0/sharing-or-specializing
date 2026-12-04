@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sharing or Specializing results</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: results briefing for a mentor meeting, read off a shared screen
+   IDEA a journal results spread: each finding is a table with its chart beside it
+   PICTURE per section one true chart (CI forest, dumbbell, line, bars) next to the exact numbers
+   COLOUR white ground, black ink, vermilion for Shared / the accent, grey for specialist
+   TYPE Sofia Sans Condensed 800 headings + Instrument Sans text
+   LAYOUT laptop: table left, chart right per section; phone: stacked, chart under heading */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120d0b);--ink:light-dark(#141414,#f2ede9);--mute:light-dark(#6b6b6b,#a99f98);--rule:light-dark(#e2e2e2,#33292450);--acc:light-dark(#e8401a,#ff6a45);--b:light-dark(#3a3a3a,#cfc6c0);--panel:light-dark(#f6f5f4,#1c1512);--zs:light-dark(#2f6db5,#7fb0ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(26px,3.2vw,34px);margin-bottom:6px}
+.band{padding:clamp(24px,3.5vw,52px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--acc);color:#fff}
+.top p{max-width:62ch;font-size:17px;margin:12px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:12px;margin-top:22px}
+.kpi{background:rgba(255,255,255,.14);padding:12px 14px}
+.kpi b{display:block;font:800 clamp(26px,3vw,34px)/1.05 "Sofia Sans Condensed",sans-serif}
+.kpi span{font-size:14px}
+.nav{display:flex;gap:18px;flex-wrap:wrap;font-size:15px;border-bottom:1px solid var(--rule);padding-top:12px;padding-bottom:12px}
+.nav a{color:var(--ink);text-decoration:none;border-bottom:2px solid var(--acc)}
+section{border-bottom:1px solid var(--rule)}
+.lede{max-width:75ch;color:var(--mute);margin:0 0 18px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:900px){.pair{grid-template-columns:minmax(0,1fr)}}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+th{font-weight:600;color:var(--mute);border-bottom:1.5px solid var(--ink)}
+th:first-child,td:first-child{text-align:left}
+td.w{white-space:normal}
+tr.hl td{background:var(--panel)}
+.fig{position:relative;min-height:360px;background:var(--panel)}
+.fig.tall{min-height:520px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px "Instrument Sans",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.cap{font-size:14px;color:var(--mute);margin:8px 0 0}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;margin:0 0 8px}
+.key i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+.take{margin:16px 0 0;padding:12px 16px;background:var(--panel);max-width:none}
+.take b{color:var(--acc)}
+.tag{display:inline-block;font-size:13px;font-weight:600;background:var(--ink);color:var(--bg);padding:2px 8px;margin-left:8px;vertical-align:middle}
+ol{margin:8px 0 0;padding-left:22px}
+ol li{margin:6px 0}
+.sm{font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+
+<header class="band top"><div class="wrap">
+<h1>With matched training, one shared adapter is as good as per-task specialists</h1>
+<p>Five adapter designs, two models (Qwen3.5-9B, MedGemma-1.5-4B), 3 seeds each, all trained with the same recipe. Results since 21 Nov: the format check, forced-format decoding, the data-size study, and the first external test.</p>
+<div class="kpis">
+<div class="kpi"><b>0 of 48</b><span>arm-vs-arm comparisons significant (after Holm)</span></div>
+<div class="kpi"><b>−1.28 → +0.06</b><span>worst transfer once format is forced (Qwen det→reg)</span></div>
+<div class="kpi"><b>No crossover</b><span>specialists never pull ahead, 1% to 100% data</span></div>
+<div class="kpi"><b>0.81 vs 0.69</b><span>OmniMedVQA: untrained Qwen beats fine-tuned (preliminary)</span></div>
+</div>
+</div></header>
+
+<nav class="band nav"><div class="wrap" style="display:flex;gap:18px;flex-wrap:wrap">
+<a href="#main">1 Main result</a><a href="#format">2 Format check</a><a href="#forced">3 Forced format</a><a href="#data">4 Data size</a><a href="#external">5 External test</a><a href="#ask">Questions</a>
+</div></nav>
+
+<section class="band" id="main"><div class="wrap">
+<h2>1. Shared vs specialist: no difference on any task</h2>
+<p class="lede">Shared = one adapter trained on all 6 tasks. Specialist (TaskLoRA) = one adapter per task. Mean of 3 seeds on the holdout. The chart shows Specialist − Shared with its 95% confidence interval: if the bar crosses the centre line there is no real difference.</p>
+<div class="pair">
+<div class="scroll"><table>
+<thead><tr><th>Task (metric)</th><th>Model</th><th>Untrained</th><th>Shared</th><th>Specialist</th><th>6× bigger Shared</th></tr></thead>
+<tbody id="mainT"></tbody></table>
+<p class="cap">Untrained = zero-shot with prompt. ↓ = lower is better (MAE). Hydra-T/R are also level with Shared (not shown).</p></div>
+<div><div class="key"><span><i style="background:var(--acc)"></i>Qwen</span><span><i style="background:var(--b)"></i>MedGemma</span></div>
+<div class="fig tall"><svg id="forest"></svg></div>
+<p class="cap">Each row is drawn on its own scale. Right of centre = specialist better (MAE sign flipped so this holds for every row).</p></div>
+</div>
+<p class="take"><b>Takeaway.</b> Every interval crosses zero; the closest across all arm pairs is Holm p = 0.076. The biggest-looking gap, MedGemma detection +0.06, rests on test sets of 22 and 50 images.</p>
+</div></section>
+
+<section class="band" id="format"><div class="wrap">
+<h2>2. Specialists fail on other tasks mostly by answering in the wrong format</h2>
+<p class="lede">An adapter answers a task it was not trained for. "Wrong format" = share of answers in its own task's format (e.g. the detection adapter replies with box coordinates to a counting question). Transfer score μ: 0 = same as the untrained model, negative = worse than untrained.</p>
+<div class="pair">
+<div class="scroll"><table>
+<thead><tr><th>Model</th><th>Adapter → other task</th><th>Wrong format</th><th>μ</th></tr></thead>
+<tbody id="lockT"></tbody></table>
+<p class="cap">Shared and Hydra (trained on all tasks): 0.0% wrong format on every task, both models.</p></div>
+<div><div class="fig"><svg id="lockC"></svg></div>
+<p class="cap">Each dot is one cell. Most big negatives sit at the right, where almost every answer is in the wrong format. The two outlined dots are the exceptions.</p></div>
+</div>
+<p class="take"><b>Exceptions:</b> Qwen classification → multi-label (0% wrong format, μ −0.40): gives one label when two or more are needed. MedGemma classification → regression (4%, μ −0.44): right format, wrong numbers.</p>
+</div></section>
+
+<section class="band" id="forced"><div class="wrap">
+<h2>3. Forcing the right format removes the big drops; small ones stay</h2>
+<p class="lede">Tausifa's suggestion: re-run these cells with decoding constrained to the target task's format, then recompute μ. A logged decoding deviation, used only for this analysis.</p>
+<div class="pair">
+<div class="scroll"><table>
+<thead><tr><th>Model</th><th>Cell</th><th>μ before</th><th>μ forced</th><th>Reading</th></tr></thead>
+<tbody id="f4T"></tbody></table>
+<p class="cap">Forcing leaves Shared's answers unchanged (96–100% identical), so the method itself is fair. Caveat: MedGemma multi-label answers often hit the 64-token cap.</p></div>
+<div><div class="key"><span><i style="background:var(--b)"></i>before</span><span><i style="background:var(--acc)"></i>forced</span></div>
+<div class="fig tall"><svg id="f4C"></svg></div></div>
+</div>
+<p class="take"><b>Takeaway.</b> Big deficits were format. What remains (|μ| ≲ 0.13, plus MedGemma det→reg −0.30 and cls→reg −0.48) is real but small content loss. In the paper as Table VIII: <b>needs Tausifa's review.</b></p>
+</div></section>
+
+<section class="band" id="data"><div class="wrap">
+<h2>4. Less training data never makes specialists win</h2>
+<p class="lede">Qwen, classification task, both designs trained on 1–100% of the classification data, 3 seeds. Score: balanced accuracy (higher is better).</p>
+<div class="pair">
+<div class="scroll"><table>
+<thead><tr><th>Data</th><th>Shared</th><th>Specialist</th><th>Difference [95% CI]</th><th>p (Holm)</th></tr></thead>
+<tbody id="e9T"></tbody></table>
+<p class="cap">All 30 runs keep improving every epoch, specialist as fast as Shared: no overtraining.</p></div>
+<div><div class="key"><span><i style="background:var(--acc)"></i>Shared</span><span><i style="background:var(--b)"></i>Specialist</span></div>
+<div class="fig"><svg id="e9C"></svg></div></div>
+</div>
+<p class="take"><b>Takeaway.</b> With 1–5% of the data, Shared is ahead on every seed (p 0.03, 0.05), but not after correcting for six data sizes. From 10% up: no difference.</p>
+</div></section>
+
+<section class="band" id="external"><div class="wrap">
+<h2>5. External test: shared and specialist tie, but untrained models score higher <span class="tag">preliminary</span></h2>
+<p class="lede">OmniMedVQA: datasets never seen in training (12,971 multiple-choice questions; ISIC2019 removed as it overlaps our data). Accuracy averaged over source datasets. Not yet statistically tested and not in the LEDGER.</p>
+<div class="pair">
+<div class="scroll"><table>
+<thead><tr><th rowspan="2">Arm</th><th colspan="2">Qwen</th><th colspan="2">MedGemma</th></tr><tr><th>Diagnosis</th><th>Other</th><th>Diagnosis</th><th>Other</th></tr></thead>
+<tbody id="omT"></tbody></table>
+<p class="cap">"Diagnosis" = diagnosis + grading questions (33 sources, 6,360 q); "Other" = remaining question types (41 sources, 6,611 q). Fine-tuned arms: mean of 3 seeds.</p></div>
+<div><div class="key"><span><i style="background:var(--acc)"></i>Qwen</span><span><i style="background:var(--b)"></i>MedGemma</span><span><i style="background:var(--zs)"></i>untrained (with prompt)</span></div>
+<div class="fig tall"><svg id="omC"></svg></div>
+<p class="cap">Diagnosis questions. Blue line per model = untrained with prompt.</p></div>
+</div>
+<p class="take"><b>Two things to discuss.</b> (1) Every fine-tuned arm falls below the untrained model: fine-tuning costs general ability (cause not yet checked). (2) The 6× bigger Shared adapter collapses; needs a check before quoting. ReXGradient (chest X-ray reports): 4 of 34 runs scored so far, done in about 2–3 days.</p>
+</div></section>
+
+<section class="band" id="ask"><div class="wrap">
+<h2>Questions for today</h2>
+<ol>
+<li>Review Table VIII and the forced-format text in the paper.</li>
+<li>How should the paper frame "fine-tuned models do worse than untrained on OmniMedVQA": a limitation, or a finding about forgetting?</li>
+<li>Detection-resize TODO: run it, or state it as a limitation?</li>
+<li>Give back the GPU once the external run finishes?</li>
+</ol>
+<p class="sm">Sources: results/LEDGER.md (E1/E2 bootstrap 18 Nov, format analysis 23 Nov, F4 27 Nov, E9 25 Nov); OmniMedVQA from runs/ext omni_metrics.json, 2 Dec.</p>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const f=(v,d=3)=>v==null?'—':(+v).toFixed(d);
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+const css=n=>{probe.style.color=`var(${n})`;return getComputedStyle(probe).color};
+
+/* 1. main */
+const main=[
+["Classification (BA)","Qwen",.118,.737,.724,.737,3],["","MedGemma",.024,.725,.720,.699,3],
+["Multi-label (F1)","Qwen",.501,.610,.614,.596,3],["","MedGemma",.219,.569,.583,.568,3],
+["Detection (F1@0.5)","Qwen",0,.903,.892,.882,3],["","MedGemma",0,.468,.528,.442,3],
+["Counting (MAE ↓)","Qwen",103.7,12.96,15.03,19.68,2],["","MedGemma",75269,25.28,29.20,28.35,2],
+["Regression (MAE ↓)","Qwen",59.50,11.35,10.63,12.31,2],["","MedGemma",51.77,12.16,11.91,13.30,2],
+["Report (CRIMSON)","Qwen",.797,.822,.829,.817,3],["","MedGemma",.676,.825,.832,.822,3]];
+$('mainT').innerHTML=main.map(r=>`<tr${r[1]=='Qwen'?'':' class="hl"'}><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]>9999?'75,269':f(r[2],r[6])}</td><td>${f(r[3],r[6])}</td><td>${f(r[4],r[6])}</td><td>${f(r[5],r[6])}</td></tr>`).join('');
+
+const forest=[["Classification",false,[-.012,-.034,.008],[-.005,-.029,.018]],["Multi-label",false,[.004,-.015,.023],[.013,-.006,.033]],["Detection",false,[-.011,-.057,.034],[.060,-.013,.134]],["Counting (MAE)",true,[2.07,-2.08,6.49],[3.92,-2.50,10.70]],["Regression (MAE)",true,[-.72,-2.19,.84],[-.25,-1.79,1.34]],["Report",false,[.006,-.007,.020],[.006,-.003,.016]]];
+
+/* 2. lock-in */
+const lock=[["Qwen","detection → regression",100,-1.279],["Qwen","detection → counting",98,-1.194],["Qwen","detection → multi-label",46,-.401],["Qwen","detection → classification",77,-.123],["Qwen","report → multi-label",11,-.128],["Qwen","classification → multi-label",0,-.397,1],["Qwen","regression → multi-label",0,-.076],["Qwen","multi-label → classification",0,-.033],["MedGemma","detection → regression",97,-1.419],["MedGemma","report → multi-label",98,-.275],["MedGemma","regression → multi-label",93,-.260],["MedGemma","detection → multi-label",68,-.247],["MedGemma","classification → regression",4,-.440,1]];
+$('lockT').innerHTML=lock.map(r=>`<tr${r[4]?' class="hl"':''}><td>${r[0]}</td><td class="w">${r[1]}</td><td>${r[2]}%</td><td>${f(r[3],2)}</td></tr>`).join('');
+
+/* 3. forced */
+const f4=[["Qwen","det → reg",-1.279,.057,"all format"],["Qwen","det → count",-1.194,-.158,"mostly format"],["Qwen","det → ml",-.401,-.023,"all format"],["Qwen","cls → ml",-.397,-.130,"⅔ format, rest real"],["Qwen","report → ml",-.128,-.069,"real, small"],["Qwen","det → cls",-.123,-.089,"real, small"],["Qwen","reg → ml",-.076,-.090,"real, small"],["MedGemma","det → reg",-1.419,-.302,"mostly format"],["MedGemma","cls → reg",-.440,-.481,"real"],["MedGemma","report → ml",-.275,-.051,"mostly format"],["MedGemma","reg → ml",-.260,.037,"all format"],["MedGemma","det → ml",-.247,-.035,"all format"],["MedGemma","count → ml",-.081,-.038,"real, small"],["MedGemma","report → reg",-.056,-.082,"real, small"]];
+$('f4T').innerHTML=f4.map(r=>`<tr${r[0]=='Qwen'?'':' class="hl"'}><td>${r[0]}</td><td>${r[1]}</td><td>${f(r[2],2)}</td><td>${f(r[3],2)}</td><td class="w">${r[4]}</td></tr>`).join('');
+
+/* 4. data size */
+const e9=[["1%",.502,.472,-.031,-.059,-.003,.187],["5%",.563,.539,-.025,-.050,-.001,.241],["10%",.581,.586,.004,-.019,.029,1],["25%",.646,.639,-.007,-.033,.019,1],["50%",.685,.697,.012,-.016,.036,1],["100%",.737,.724,-.012,-.034,.008,.997]];
+$('e9T').innerHTML=e9.map(r=>`<tr><td>${r[0]}</td><td>${f(r[1])}</td><td>${f(r[2])}</td><td>${(r[3]>0?'+':'')+f(r[3])} [${f(r[4])}, ${f(r[5])}]</td><td>${f(r[6],2)}</td></tr>`).join('');
+
+/* 5. omni */
+const om=[["Untrained, with prompt",.809,.921,.546,.724,1],["Untrained, bare",.714,.888,.498,.658,1],["Shared",.687,.888,.489,.521],["Specialist (cls)",.687,.899,.462,.562],["Hydra-T",.658,.889,.430,.477],["Hydra-R",.666,.888,.402,.398],["Shared, 6× bigger",.455,.484,.316,.256]];
+$('omT').innerHTML=om.map(r=>`<tr${r[5]?' class="hl"':''}><td>${r[0]}</td><td>${f(r[1])}</td><td>${f(r[2])}</td><td>${f(r[3])}</td><td>${f(r[4])}</td></tr>`).join('');
+
+const T=(x,y,s,a='start',extra='')=>`<text x="${x}" y="${y}" text-anchor="${a}" ${extra}>${s}</text>`;
+
+function drawForest(s){const W=s.clientWidth,H=s.clientHeight,A=css('--acc'),B=css('--b'),I=css('--ink'),M=css('--mute');
+const narrow=W<520,lw=narrow?96:140,rw=narrow?10:20,x0=lw+10,x1=W-rw,cx=(x0+x1)/2,rowH=(H-50)/forest.length;let o='';
+o+=`<line x1="${cx}" x2="${cx}" y1="20" y2="${H-26}" stroke="${I}" stroke-width="1.5"/>`;
+o+=T(cx-6,H-8,'← Shared better','end',`fill="${M}"`)+T(cx+6,H-8,'Specialist better →','start',`fill="${M}"`);
+forest.forEach((r,i)=>{const sg=r[1]?-1:1,c=[r[2],r[3]].map(v=>v.map(x=>x*sg)),m=Math.max(...c.flat().map(Math.abs))*1.1,sc=v=>cx+v/m*(x1-x0)/2,y=24+i*rowH;
+o+=T(4,y+rowH/2+4,narrow?r[0].replace(' (MAE)',''):r[0]);
+if(i)o+=`<line x1="4" x2="${W-4}" y1="${y}" y2="${y}" stroke="${css('--rule')}"/>`;
+c.forEach((v,k)=>{const yy=y+rowH*(k?.68:.34),col=k?B:A,lo=Math.min(v[1],v[2]),hi=Math.max(v[1],v[2]);
+o+=`<line x1="${sc(lo)}" x2="${sc(hi)}" y1="${yy}" y2="${yy}" stroke="${col}" stroke-width="3"/><circle cx="${sc(v[0])}" cy="${yy}" r="6" fill="${col}"/>`;
+const raw=k?r[3][0]:r[2][0];o+=T(sc(hi)+8>x1-40?sc(lo)-8:sc(hi)+8,yy+4,(raw>0?'+':'')+raw,sc(hi)+8>x1-40?'end':'start',`fill="${M}"`)})});
+s.innerHTML=o}
+
+function drawLock(s){const W=s.clientWidth,H=s.clientHeight,A=css('--acc'),B=css('--b'),I=css('--ink'),M=css('--mute'),l=52,r=16,t=16,b=44,X=v=>l+v/100*(W-l-r),Y=v=>t+(0.1-v)/1.6*(H-t-b);let o='';
+[0,-.5,-1,-1.5].forEach(v=>o+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${css('--rule')}"/>`+T(l-8,Y(v)+4,v,'end',`fill="${M}"`));
+[0,25,50,75,100].forEach(v=>o+=T(X(v),H-b+18,v+'%','middle',`fill="${M}"`));
+o+=`<line x1="${l}" x2="${W-r}" y1="${Y(0)}" y2="${Y(0)}" stroke="${I}"/>`+T((l+W-r)/2,H-6,'Answers in the wrong format','middle',`fill="${M}"`)+T(l+6,t+10,'μ (0 = untrained level)','start',`fill="${M}"`);
+lock.forEach(d=>{const c=d[0]=='Qwen'?A:B;o+=d[4]?`<circle cx="${X(d[2])}" cy="${Y(d[3])}" r="9" fill="none" stroke="${c}" stroke-width="2.5"/>`:`<circle cx="${X(d[2])}" cy="${Y(d[3])}" r="6.5" fill="${c}" opacity=".9"/>`});
+o+=T(X(4)+14,Y(-.42)+4,'right format, still negative','start');
+s.innerHTML=o}
+
+function drawF4(s){const W=s.clientWidth,H=s.clientHeight,A=css('--acc'),B=css('--b'),I=css('--ink'),M=css('--mute'),narrow=W<520,lw=narrow?100:150,l=lw,r=14,t=10,b=30,lo=-1.5,hi=.2,X=v=>l+(v-lo)/(hi-lo)*(W-l-r),rh=(H-t-b)/f4.length;let o='';
+[-1.5,-1,-.5,0].forEach(v=>o+=`<line x1="${X(v)}" x2="${X(v)}" y1="${t}" y2="${H-b}" stroke="${v?css('--rule'):I}"/>`+T(X(v),H-10,v,'middle',`fill="${M}"`));
+f4.forEach((d,i)=>{const y=t+rh*(i+.5);o+=T(4,y+4,(d[0]=='Qwen'?'Q ':'MG ')+d[1]);
+o+=`<line x1="${X(d[2])}" x2="${X(d[3])}" y1="${y}" y2="${y}" stroke="${M}" stroke-width="2"/><circle cx="${X(d[2])}" cy="${y}" r="5.5" fill="${B}"/><circle cx="${X(d[3])}" cy="${y}" r="6.5" fill="${A}"/>`});
+s.innerHTML=o}
+
+function drawE9(s){const W=s.clientWidth,H=s.clientHeight,A=css('--acc'),B=css('--b'),M=css('--mute'),l=48,r=20,t=18,b=40,lo=.45,hi=.76,X=i=>l+i/(e9.length-1)*(W-l-r),Y=v=>t+(hi-v)/(hi-lo)*(H-t-b);let o='';
+[.5,.6,.7].forEach(v=>o+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${css('--rule')}"/>`+T(l-8,Y(v)+4,v.toFixed(1),'end',`fill="${M}"`));
+e9.forEach((d,i)=>o+=T(X(i),H-b+20,d[0],'middle',`fill="${M}"`));
+o+=T((l+W-r)/2,H-4,'Share of classification training data','middle',`fill="${M}"`);
+[[1,A,'Shared'],[2,B,'Specialist']].forEach(([k,c,n])=>{o+=`<polyline fill="none" stroke="${c}" stroke-width="3" points="${e9.map((d,i)=>X(i)+','+Y(d[k])).join(' ')}"/>`+e9.map((d,i)=>`<circle cx="${X(i)}" cy="${Y(d[k])}" r="5" fill="${c}"/>`).join('')});
+o+=`<rect x="${X(0)-14}" y="${t}" width="${X(1)-X(0)+28}" height="${H-t-b}" fill="${A}" opacity=".08"/>`+T(X(0)+4,t+14,'Shared ahead','start',`fill="${M}"`);
+s.innerHTML=o}
+
+function drawOm(s){const W=s.clientWidth,H=s.clientHeight,A=css('--acc'),B=css('--b'),Z=css('--zs'),M=css('--mute'),narrow=W<520,lw=narrow?110:150,l=lw,r=46,t=10,b=28,X=v=>l+v*(W-l-r),rows=om.slice(2),rh=(H-t-b)/rows.length;let o='';
+[0,.25,.5,.75,1].forEach(v=>o+=`<line x1="${X(v)}" x2="${X(v)}" y1="${t}" y2="${H-b}" stroke="${css('--rule')}"/>`+T(X(v),H-8,v,'middle',`fill="${M}"`));
+rows.forEach((d,i)=>{const y=t+rh*i;o+=T(4,y+rh/2+4,narrow?d[0].replace('Shared, 6× bigger','Shared 6×').replace('Specialist (cls)','Specialist'):d[0]);
+[[1,A],[3,B]].forEach(([k,c],j)=>{const yy=y+rh*(.2+j*.36),h=rh*.3;o+=`<rect x="${X(0)}" y="${yy}" width="${X(d[k])-X(0)}" height="${h}" fill="${c}"/>`+T(X(d[k])+5,yy+h/2+4,d[k].toFixed(2),'start',`fill="${M}"`)})});
+[[om[0][1],'Qwen'],[om[0][3],'MedGemma']].forEach(([v,n])=>o+=`<line x1="${X(v)}" x2="${X(v)}" y1="${t}" y2="${H-b}" stroke="${Z}" stroke-width="2" stroke-dasharray="5 4"/>`);
+s.innerHTML=o}
+
+const charts=[['forest',drawForest],['lockC',drawLock],['f4C',drawF4],['e9C',drawE9],['omC',drawOm]];
+const ro=new ResizeObserver(es=>es.forEach(e=>{const c=charts.find(c=>c[0]==e.target.id);if(c)c[1](e.target)}));
+charts.forEach(([id])=>ro.observe($(id)));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>charts.forEach(([id,fn])=>fn($(id))));
+new MutationObserver(()=>charts.forEach(([id,fn])=>fn($(id)))).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+FLARE work-20261121_093445-Meeting Recording
+ November 2026, 05:34am
+m 10s
+Tausifa Jan Saleem started transcription
+Taha Sabir   2:22What?
+Tausifa Jan Saleem   2:24Hello!
+Taha Sabir   2:25Can you ring us?
+Veronika Dmitrenko   2:27And.
+Tausifa Jan Saleem   2:29How are you, Taha?
+Taha Sabir   2:29Wait.Very good. How about you guys?
+Tausifa Jan Saleem   2:32Good, good, thank you.
+Taha Sabir   2:34It has been a long time.
+Veronika Dmitrenko   2:35Yeah, nice.
+Tausifa Jan Saleem   2:37Yeah, it has been a long time.
+Taha Sabir   2:39Mhm.Cool, alright, well, uh...
+Tausifa Jan Saleem   2:44Is Elm border joining?
+Taha Sabir   2:47No idea.
+Tausifa Jan Saleem   2:50Okay, so yeah, we can get started.
+Taha Sabir   2:57Alrighty.Cool, so I, we will be done with compute on if everything goes well on Tuesday. All the experiments run, but experiment 6, I didn't think was super necessary, but we have most things, we have everything suited.Properly, uh, both, uh, like the task adapter, general adapter is Hydra, Laura, uh.
+Tausifa Jan Saleem   3:27Can you share screen Taha?
+Taha Sabir   3:29Yeah, I have the updated version of the paper.In the...Alright, give me one second.Okay.Mm.I really do.Mm.And.You.Oh yeah.Phone.Mhm.Alright, can I see my screen?
+Tausifa Jan Saleem   5:40Yeah, yeah.
+Taha Sabir   5:43Ohh.One second.
+Tausifa Jan Saleem   5:49Is the data scaling experiment over or still running?
+Taha Sabir   5:53No, it's not, as I said, it's gonna be done on Tuesday, but everything else is there.
+Tausifa Jan Saleem   5:58Okay.
+Taha Sabir   5:59Yep.It can go straight.
+Tausifa Jan Saleem   6:02So what do you think as of now? What are the insights?
+Taha Sabir   6:06I haven't looked much of it there, but big picture it's it's.So this is the biggest idea, I think. Right now, depending on the adapters, either the general or the specialist ones, I still have to look in and try to see if there is a pattern or why that is the case, but there isn't like a clear trend where...Like individual classifiers are better than the general one.However, I mean, obviously, the reason it got better, we got better results for the specialised adapters in the competition is because we were able to add specific additional tunings to the different adapters that gave the advantage to the specialists.However, if we take in the base recipe, we give it to both, both the shared and specialists do the same. What else do we have here?Ohh.But frankly, I haven't looked at the numbers super recently, so I would have to look at them yet again to activate it.
+Tausifa Jan Saleem   7:18Okay, for the table 4, yeah, so there's a column for ZS prompt, but we also should have a column for ZS bear, right?
+Taha Sabir   7:26Yes.Yeah, yeah, we should, we should. That's a good part, yeah.
+Tausifa Jan Saleem   7:31Okay.
+Taha Sabir   7:33IT.
+Tausifa Jan Saleem   7:33And if you go to the PGF analysis one.
+Taha Sabir   7:37Good.
+Tausifa Jan Saleem   7:40So, uh, head.Did you look at the output format of the questions? Like, for example, if the adapter is trained on classification, and we are evaluating it on detection.
+Taha Sabir   7:57Yeah.
+Tausifa Jan Saleem   7:58Let's say, so what is the format of the output? Is it giving us answers in the format on which it's trained? Let's say classification here. Or is it able to understand that, yeah, it's detection, so I need to output the bounding boxes. So can we...kind of dive deeper into this and see is is it because of the format inconsistency also that is a problem and let's say among
+Taha Sabir   8:30Yeah.
+Tausifa Jan Saleem   8:33Let's say among total number of X questions, X1 are because of the wrong format. So what about X minus X1? Can we separate the analysis on those which are well formatted questions? So how does the...
+Taha Sabir   8:53I'm sorry, could you say that last part again?
+Tausifa Jan Saleem   8:54Oh.So, okay, so for the questions which are in the proper format, for the answers which are in the proper format, let's say out of 1000 total questions, 400 were in the proper format. Can we have a similar matrix?
+Taha Sabir   9:04Yes.Yeah.
+Tausifa Jan Saleem   9:15for those 400 questions in which the format was.
+Taha Sabir   9:18Yeah, yeah, like you mean like a like a number that tells us how many misformatted answers were given by the adapters that weren't necessarily trained on that stuff, right?
+Tausifa Jan Saleem   9:30Yeah, yeah, yeah, so the full full PGF analysis on the well formatted and and can we somehow force the formatting?
+Taha Sabir   9:31Hey.Okay.Got it.
+Tausifa Jan Saleem   9:42Well...
+Taha Sabir   9:42Oh, can you force the formatting? By forcing the formatting, do you mean like prompting or what do you mean exactly?
+Tausifa Jan Saleem   9:49The constraint decoding the one that we're using, I think, before also.
+Taha Sabir   9:50The.Yeah, well, we've never used it. We were thinking of using it, right?
+Tausifa Jan Saleem   10:00We never used it. I think we should use it for, yeah, we should.
+Taha Sabir   10:06So it's when you basically force the adapter to follow a particular format, right?
+Tausifa Jan Saleem   10:12Yeah, yeah.
+Taha Sabir   10:14No, wait, well, okay, when you say use it, do you mean the competition?No.
+Tausifa Jan Saleem   10:20So in the competition, did you use it?
+Taha Sabir   10:23No, we didn't use it because we never needed to. The specialist never gave misformatted answers. Never.
+Tausifa Jan Saleem   10:26Okay.OK, OK, so for the for the PGF analysis, maybe we need to pay, yeah.
+Taha Sabir   10:31That was never an issue, but, but for, yes, that would be relevant though. Yeah, I agree. I agree. Yeah, that would make sense. Yeah, no, I agree. Yeah, that's an interesting thing. I was, yeah, so my thing was, I was hoping to wait for E92 to be done, and then I was gonna look into everything again.
+Tausifa Jan Saleem   10:41Yeah.
+Taha Sabir   10:51But, yeah, no, please, like, give us.
+Tausifa Jan Saleem   10:52I think we can make a good story out. I did, I did take a look at the numbers, so we can we can make a good story. We can say we can refer to our challenge paper and say that a specialist had an advantage, but the reason was we were like fine tuning, we're tuning other parameters as well.
+Taha Sabir   10:58Yeah.
+Tausifa Jan Saleem   11:12So, the...
+Taha Sabir   11:13I mean, also the finding that it's kind of mixed is interesting because that also means that the general adapter generalises. Like that's the whole point of the challenge in the 1st place, right? Is literally sometimes it does better by knowing seemingly irrelevant data, but it does learn from it.
+Tausifa Jan Saleem   11:25Yeah.
+Taha Sabir   11:32So, so I think I think it's I think the interesting part is the fact that it generalises like by first principles. Logically, specialists should always win, right? But then we have this really interesting nuance of, okay, well, there is generalisation that happened, and then there is this game of, well, okay, there is a point where you're going to have enough data, right?
+Tausifa Jan Saleem   11:39Yeah.Yeah.Yeah.
+Taha Sabir   11:54that the adapter will be good enough, right? And so the whole point of the paper is to explain exactly when does that moment happen, right? And explain where those nuances are used. I think when I was going to look at the numbers, that's kind of the narrative that I was going to try to see if the numbers verified, but it seems to me like that is kind of what we're going to probably go with.
+Tausifa Jan Saleem   11:56Yeah.Exactly.Yeah, yeah, yeah, yeah. Sounds good.
+Taha Sabir   12:17Yep, um, but yep, that's uh, yeah, and and obviously we still have to...
+Tausifa Jan Saleem   12:17Yes.
+Taha Sabir   12:23do the analysing and figuring that out. I think that's where the other team members are going to be able to help. Yeah, because right now for the past month, I've just literally been running the plan and making sure everything is running correctly and thinking that. So, but I mean, I think this is where like the research part of this is going to really come together.And yeah.
+Tausifa Jan Saleem   12:46Yeah, so once the experiments are done, yeah, I will start focusing on the on shaping the paper, yeah.
+Taha Sabir   12:49Yep.Yep, yep, I agree. Yeah, that is kind of the problem. I still didn't update the overleaf, so I I have actually updated in the repo, but so for overleaf to work, I have to like go on to overleaf and then update the overleaf so that the changes are visible there, but I was I was planning on doing that.
+Tausifa Jan Saleem   12:53Yeah.Okay.
+Taha Sabir   13:12As soon as possible.
+Tausifa Jan Saleem   13:14Okay, so for the GPU access, I have asked Ahmed to keep it for one more week. I mean, I mean, it's, yeah.
+Taha Sabir   13:23Yeah, yeah, that's good. Again, as I said, Tuesday should be good. Yeah.
+Tausifa Jan Saleem   13:27I think we should be done by then, even if we need one more week after that, so that should be fine too, so don't worry about that, yeah.
+Taha Sabir   13:35Yeah, yeah, yeah.And I think what could be nice is like, just, yeah, after QA, we can just stop the access, right? And giving it to everyone else. And then at some point, probably later on, you might have an interesting question we'd want to compute, and then we can use that a week later. Make more sense, yeah.
+Tausifa Jan Saleem   13:50Yeah, yeah, yeah.Sounds good, yeah, yeah.
+Taha Sabir   13:54So far, so far so good. It's we have clear vision on kind of what the models do and how Gemma and Quang acts on this. And by the way, very interesting, we were the only ones that used Quang in the challenge, at least in the top.
+Tausifa Jan Saleem   13:57Yeah.Yeah.
+Taha Sabir   14:13for I think. So having so much data on Quang medical ability is not something that is very well documented. So that's also one of the next things about this paper.
+Tausifa Jan Saleem   14:24Nice, yeah, yeah, yeah, yeah.Yes.
+Taha Sabir   14:29Yeah, that's it. I think that's all we have so far. And we can have a meeting sometimes around Wednesday next week. Oh, maybe Wednesday will be tough. We'll have to, because for us it's Thanksgiving break. I'm probably going to be travelling, but I'll keep everyone a bit. Does Friday work, actually, I think?
+Tausifa Jan Saleem   14:37Yeah, to finalise the things, yeah.
+Taha Sabir   14:48Next Friday will actually be better.
+Tausifa Jan Saleem   14:50Okay, okay. Sounds good. Okay.
+Taha Sabir   14:52Next Friday, like Friday, yeah, okay.
+Tausifa Jan Saleem   14:55Where are you travelling, Morocco?
+Taha Sabir   14:57No, no, no, no. So Thanksgiving break, we usually just go, well, if you're American, you go to your family, and if you're not, you figure it out. I'm just gonna go to, I'm just gonna travel to some friends. I should be back here on Friday, but if we consider the time zones, that would be
+Tausifa Jan Saleem   15:11Okay.
+Taha Sabir   15:17So Friday night would be Saturday morning for you. So yeah, I think that's what I'm going to do before. We can do it a bit earlier, but then I'm travelling, I think, Tuesday night. So we can figure out if Saturday is too late, I can figure out a time to make it work.
+Tausifa Jan Saleem   15:20Yeah, yeah, yeah.Yeah, just update us what time is convenient for you once the all the experiments are done and then yeah, we can according to your convenience. Okay. Veronika, you have anything to say?
+Taha Sabir   15:40Okay.Okay.All right, sounds good.Thank you.
+Veronika Dmitrenko   15:52No, I actually guess, I guess not. Just waiting for the results, ready to do some work.
+Tausifa Jan Saleem   15:56Okay.Okay, great, great, great. Okay, then, thank you so much, both. Take care. Talk to you soon. Bye-bye. Bye.
+Taha Sabir   16:04Yes.
+Veronika Dmitrenko   16:05Thank you, have a good day.
+Taha Sabir   16:06All right.Good. See you guys.
+Tausifa Jan Saleem   16:09Bye-bye.
+Tausifa Jan Saleem stopped transcription
+

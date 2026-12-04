@@ -1,0 +1,148 @@
+FLARE Work-20261022_100125-Meeting Recording
+22 October 2026, 06:01am
+20m 49s
+Tausifa Jan Saleem started transcription
+Taha Sabir   4:52Uh, hello? Can you hear me?
+Tausifa Jan Saleem   4:55Hi, Taha, how are you?
+Taha Sabir   4:56Okay, how are you doing?
+Tausifa Jan Saleem   4:58Good, good. Thank you. So, when is your flight?
+Taha Sabir   5:00That.My, okay, well, my, so my flight is going to be, I will, okay, I will take the flight at 3.30 PM EST. I will get there the next day at I think around noon.
+Tausifa Jan Saleem   5:13Okay.Okay.
+Taha Sabir   5:21So I will be in the UAE on Tuesday at noon.
+Tausifa Jan Saleem   5:26OK, great. OK.
+Taha Sabir   5:27Yeah, yeah, yeah. Are you gonna be there?
+Tausifa Jan Saleem   5:31Yeah, yeah, I'm in the campus, yeah.
+Taha Sabir   5:32Yeah, so we could definitely meet sometime Tuesday afternoon. I scheduled a meeting with Professor Yaqub on Wednesday morning. Yeah, and yeah, super excited for seeing everyone. Is everyone?
+Tausifa Jan Saleem   5:36Yeah, yeah, yeah, yeah, thank you.Okay, great.Yeah, yeah, that's fine. So, have you booked a joint joint meeting with Doctor Yaqub or individual meeting?
+Taha Sabir   5:51AA.Say that again.
+Tausifa Jan Saleem   5:55So, have you booked a joint meeting with Doctor Yaqub, or is it individual?
+Taha Sabir   5:56Yeah.No, no, no. Doctor full meeting is just individual. I just, because the thing is now I'm trying to apply for PhD programmes and I just wanted to like have a chat with him on like figuring that out. But yeah.
+Tausifa Jan Saleem   6:03Okay.Ah, okay.Yeah, OK.And also, okay, apart from that, we can also have a face-to-face meeting. I mean, when Dr. Yaqub was updating.
+Taha Sabir   6:21Oh yeah, yeah, that's gonna be for sure because in our schedule, I'm not sure. Do you have the schedule or no? I can send it to you if you want. But there is a bunch of dedicated. Hello.
+Veronika Dmitrenko   6:30Hello, everyone, sort of.
+Tausifa Jan Saleem   6:32Hi, Veronika, how are you?
+Veronika Dmitrenko   6:36I'm alright, thank you.
+Tausifa Jan Saleem   6:38Okay, Taha, do share this schedule with me so that I will also take a look at Dr. Yaqub schedule and schedule a meeting accordingly.
+Taha Sabir   6:38Uh.But.Bike.Because there's a bunch of like, like free time for... Yeah, exactly. There's a bunch of free time for meeting with the team. So that's why I wasn't worried about that.
+Tausifa Jan Saleem   6:49Activities, OK.Yeah, okay. Okay, great.
+Taha Sabir   6:59Yeah, I can, uh, I can share that with you.
+Tausifa Jan Saleem   7:03So, Doctor Yaqub was telling me that Alex is not coming, is it?
+Taha Sabir   7:06FF.Oh, I don't know. I wasn't. But he's not coming to the UAE.
+Tausifa Jan Saleem   7:10OK.Yeah, yeah.
+Taha Sabir   7:16Okay, everyone else is coming, right?
+Tausifa Jan Saleem   7:19Yeah, why don't you come when is your flight?
+Taha Sabir   7:21The.
+Veronika Dmitrenko   7:24Actually, I'm already in the UAE.
+Tausifa Jan Saleem   7:27Oh, okay, so when did you arrive?
+Taha Sabir   7:28Oh.
+Veronika Dmitrenko   7:29Okay.Just got today.
+Tausifa Jan Saleem   7:35Okay, so where are you staying?
+Veronika Dmitrenko   7:38I'm staying at the hotel for now. I guess it's like city centre of the Abu Dhabi, near the AbuDhabi Mall.And then, at the like this week, when everyone is gonna be at the university, I'm gonna be there too.
+Tausifa Jan Saleem   7:47Okay.
+Taha Sabir   7:50Yeah.
+Tausifa Jan Saleem   7:55OK, so so the accommodation for you guys would be in the campus itself, or have they booked hotels for you?
+Veronika Dmitrenko   8:04As far as I understood, the campus.
+Tausifa Jan Saleem   8:07Is in the campus, okay, okay.Okay, great. So, okay, so we can meet next week in person.
+Taha Sabir   8:20Great, sounds good.
+Tausifa Jan Saleem   8:22Yeah, so what is the update?Have you guys, yeah?
+Taha Sabir   8:26Yes, update updates. So I shared with everyone their stuff. In the meanwhile, the GPU was working and I was running experiments. So I ran a bunch of things. I can share my screen right now, but I'm just sort of these things.Okay.One second.Okay, so results are actually a lot more interesting than I was thinking.
+Tausifa Jan Saleem   9:05Mm-hmm.
+Taha Sabir   9:07Why different than the?you grip stuff for a reason that I'm about to expand on. So the way I ran the experiment is we're going to have three seeds for most experiments, right? To have the accuracy measurements. So, okay, just quickly to clarify.
+Tausifa Jan Saleem   9:22Yeah, yeah.
+Taha Sabir   9:30This, the first ZS bar is just the rather bare, is just the bare model, right? Nothing on top of it. Obviously, numbers are bad. Similar to the paper, we have this prompt one that just explains the format.
+Tausifa Jan Saleem   9:45Yeah.
+Taha Sabir   9:46to have like more interesting numbers that reflect the more accurately the, then we have this shared LoRa adapter, so this is just the equivalent of our general adapter.
+Tausifa Jan Saleem   10:00Yeah.Yeah.
+Taha Sabir   10:08So, the I assume Tausifa, you know why it's rank forty-eight. It's just to test if the reason it performs better is because there's more trained weights. So, and then we have the Task Laura, and Task Laura now is has been trained on two different scenes.
+Tausifa Jan Saleem   10:12Yeah.Yeah.
+Taha Sabir   10:28Another seed has been trained, just not evaluated just yet. So I should have those numbers pretty soon. But the interesting thing is, it's really mixed. For example, for, and obviously I would need a bit more seeds than that to make sure, but like the shared adapter is like.
+Tausifa Jan Saleem   10:44Yeah.
+Taha Sabir   10:47Okay, it's winning on multi-label. The thing is, it's pretty close, right? It's like almost the same, right? We look at it, it's basically the same. On classification, the task Laura, well, so the shared with higher weights, with higher number of weights wins, where the higher rank wins,
+Tausifa Jan Saleem   10:52Yeah.Yeah.
+Taha Sabir   11:08The second is the task, Laura. So yeah, it's really mixed. And I think once we have more seats and have more stable, yeah, we have more stable results, we'll be able to evaluate. Now.
+Tausifa Jan Saleem   11:10Yeah.Yeah, then we can have a...
+Taha Sabir   11:23Another reason why I suspect there is a, also wait, is this recorded or no?
+Tausifa Jan Saleem   11:27Yeah, yeah, I have started the recording.
+Taha Sabir   11:28Okay, fantastic. Now, another reason why I suspect it's a bit different, because, because in our, in the, you know, the submission that we send, that's Laura generally won. And I think what could be a big part of it is prompting. So I made sure for these experiments to be no prompts.
+Tausifa Jan Saleem   11:46KU.
+Taha Sabir   11:48Okay, and because prompting will add another layer of, well, okay, how much did this prompt affect the result, right? So I made the active decision of not having prompts, and that I think favours the general model, because the general model didn't have a prompt in the submission, but the specific task floor adapters had prompts, right?
+Tausifa Jan Saleem   11:49Yeah, yeah.Exactly.Yeah, yeah, I think.
+Taha Sabir   12:10So now we're almost like uncovering a fake, you know, ability that we thought those task adapters had by removing the prompt. Now, well, okay, it's not really fake because the task adapter does allow you to get specific prompts for specific tasks. But I just thought it was interesting that the results are not as skewed as we thought we were.
+Tausifa Jan Saleem   12:25Yeah.
+Taha Sabir   12:31Which is, I think, better.
+Tausifa Jan Saleem   12:31And the reason was the AI for the task Laura in the flare submission, I think we specialised them in different aspects, right? But the shared was a simple one, right?
+Taha Sabir   12:38Mhm.Yes, yes, exactly.Right, right, and like, for example, classification, right, right, right. The classification was rebalanced, like we did a bunch of things, right? But I think this is really interesting for the paper actually, because it does prove that there is like there is room for figuring out, well, when it like the general wins sometimes, right? Which, which is the the breakthrough, right? Which is the...
+Tausifa Jan Saleem   12:45So that was not a fair comparison actually. Yeah.Yeah, yeah.Yeah.Yeah.
+Taha Sabir   13:08logically not very logical thing, right? If you're training something on everything, it shouldn't perform better. But that, I mean, it's proving that generalisation actually happens, right? So I think this is cool. Yeah.
+Tausifa Jan Saleem   13:11Yeah.Yeah, yeah, so, and for that, for that again, we will do that PGF analysis and see whether one task it actually helps the other.
+Taha Sabir   13:24Yeah, exactly. Yes. But overall, I think this is pretty cool. We're on track. Things are going well. Tasks are assigned, so I'm sure the team is working hard to do their parts. Yes.
+Tausifa Jan Saleem   13:28Yeah.Yeah.Have you assigned the DOH? Have they started working?
+Taha Sabir   13:43Well, they haven't submitted anything yet, which is fair because I just shared everything like 2 days ago. But I, and the GPU is busy, like I will keep it functioning, right? So the way the system, the way I was thinking of doing this, it would be much simpler if only one person actually runs the experiment. So the model I was thinking of is, well, everyone works on.
+Tausifa Jan Saleem   13:53Yeah, yeah.
+Taha Sabir   14:02their part and whenever they have a training run ready for me, they just let me know. Right, and I just do the actual run in it, but they're the one doing the actual work. That way we keep everything centralised, we don't break anyone's stuff, and I make sure to still allow for testing runs, right? So if someone is working on something, they can still run tests.
+Tausifa Jan Saleem   14:03Yeah.They can share it with you, yeah, yeah.Yeah.Yeah.
+Taha Sabir   14:24Right now, I'm running 3 threads on the current GPU. Oh, by the way, Tausifa, yes, it is higher VRAM, right? And it should technically be the equivalent of four 24 GB GPUs, but it really doesn't really transfer that well. So it's almost like it's performing as like.
+Tausifa Jan Saleem   14:28Okay.
+Taha Sabir   14:43324 gigabytes separate GPUs, because again, it's like one GPU.
+Tausifa Jan Saleem   14:45If that is the, but the thing is that maybe for some experiments you would require, I mean, one GPU with more, so.
+Taha Sabir   14:59Right, right. Well, I don't think we can actually do that within our time frame. Like we won't be able, I don't think we will be able to like run a lot of higher resolution runs. Or if we do that, that will take away a lot of the interesting stuff we can do elsewhere.
+Tausifa Jan Saleem   15:13No, no, as of now, we are, I mean, we need to continue to do what we have, what we are doing, but later on, yeah, we can do that later, and also we can ask Doctor Yaqub if we get more, 10, 15 days more to finish the experimentation, so that will be perfect, right?
+Taha Sabir   15:19Right.Yep.Okay, okay.Is there, I have a question actually, is there a deadline for submitting the paper for the journal or?
+Tausifa Jan Saleem   15:36No, there's no deadline, but I would, so, so we, for the work to go, you know, in full pace, I would suggest that we keep a deadline, let's say, by the end of the November, so that...
+Taha Sabir   15:38Okay.Yes, yes, I agree. I agree, I agree. Yeah, I just wanted to to also keep that on, but yeah, so far that's what we got. I've been the GPU was being utilised like for the past, like you know, 8 like 8 days approximately running this stuff, so it's been still working. Now I'm gonna...
+Tausifa Jan Saleem   16:04Yeah.Thanks.
+Taha Sabir   16:08Run the next eval stuff to to cheque out the last seed for the task board stuff, and then yeah, keep it pushing, and I'm waiting for.
+Tausifa Jan Saleem   16:16And Taha, one thing, just keep on updating the overly, whatever results you have, just keep on updating it.
+Taha Sabir   16:24Oh, oh, yes, wait, hold on, by overly.
+Tausifa Jan Saleem   16:26So that would help me keep track of each and every experiment and results.
+Taha Sabir   16:31Right, but so when we say over relief, we mean the...
+Tausifa Jan Saleem   16:35The PMI one, the the the plan.
+Taha Sabir   16:37Right, but so we did change a lot about that, right? So did you update the TMI?
+Tausifa Jan Saleem   16:42No, no, I did update. Yeah, it's an updated one.
+Taha Sabir   16:44Oh, fantastic. Okay, okay, I didn't cheque it for a while. Okay, great. Okay, okay, so, oh, you want me every time I have results to just actually put them in the paper? Sounds good. Okay, I will.
+Tausifa Jan Saleem   16:47Yeah.Yeah, yeah, just, just, yeah, I just included there, so that I also need to see whether we need to do some other experiments or not, based on the results, so, so...
+Taha Sabir   17:00Yes, yes, yes, yes, right, right, right. Well, so that again, that I was gonna, once I had all the seeds, I actually was gonna share things with you and tell you, because I, I agree, I agree that, yeah, but so I was waiting for the third seed for the task, Laura, and then I'd average the numbers, right, and then we'll...
+Tausifa Jan Saleem   17:09Yeah, that week since, yeah.Yeah, yeah, yeah.
+Taha Sabir   17:18we can make an actual decision. But yeah, obviously I agree. If we find something really interesting in the number, we should dig deeper. And yeah, Veronika, how did you cheque this stuff? What do you think? How are things going?
+Tausifa Jan Saleem   17:20Yeah.Yeah, yeah.I think Veronika would be working on Hydra, Laura. Am I correct?
+Taha Sabir   17:36I don't remember, actually.
+Tausifa Jan Saleem   17:39KU.
+Veronika Dmitrenko   17:39Yeah, yeah, I'm working on harder Laura, so I checked everything. I also started writing my part and actually I even touched it on the CPU, then I ask you for the password to use it to me and now I have to log into the machine and try it out on it and then I will push it to the repo.
+Taha Sabir   17:46But.Bike.Bye.
+Tausifa Jan Saleem   17:59Veronika, just make sure that everything is the rank you are using and other stuff is same across all the experiments because for fair comparison, so whatever Taha is using, right?
+Taha Sabir   18:00Perfect.Yeah, yeah, yeah, I made sure everything is clear. I mean, Veronika, did you see like all the dot MD and the all the agent like document, like everything is clear, right?
+Veronika Dmitrenko   18:17Yeah, yeah, yeah.Mhm.
+Taha Sabir   18:21Yeah, I have this, so let me cheque the repo. Not sure if I actually did this, but you know, when I'm working on these projects, I just make sure all the rules are set out everywhere, so that way the agent doesn't tweak when I'm telling it to do something. I think, if I recall well, I did throw in my...
+Tausifa Jan Saleem   18:35Yeah.
+Taha Sabir   18:40A.
+Veronika Dmitrenko   18:41KU.B.
+Taha Sabir   18:44Yes, okay, I think, yeah, I literally put everything, the papers, the references, the results, yeah. So just follow that, yeah, follow that structure, it should be good.
+Veronika Dmitrenko   18:52Yeah.
+Tausifa Jan Saleem   18:56Okay, great.
+Veronika Dmitrenko   18:56Mhm.
+Taha Sabir   18:58Yeah, I'm sorry, Tausifa. I don't think actually I shared the repo with you yet. Let me do that right now. Yeah, yeah, yeah.
+Tausifa Jan Saleem   19:03Yeah, do share it with me also and also Taha, please share the schedule that for the next week. So the okay, you shared it. Okay, thank you.
+Taha Sabir   19:10I already did.Yeah, I sent it in the group chat.
+Tausifa Jan Saleem   19:15Okay, that looks great, okay.
+Taha Sabir   19:18Yeah, yeah, yeah. Hold on, let me just find your...Usually, ask for it.Oh.Oh, there you go, okay.OK, OK, sweet. I found your name, so I will share it. I will add you as a contributor to the repo. Is there any questions, any concerns, anything?
+Tausifa Jan Saleem   19:37OK, thank you.No, I think everything is good. Veronika, do you have any question?
+Taha Sabir   19:44Okay.Yeah.
+Veronika Dmitrenko   19:51No, no, I don't think so.
+Taha Sabir   19:54Yes.
+Tausifa Jan Saleem   19:54Okay, okay, okay, great.
+Taha Sabir   19:57Wait.Nice. And is there something with Alex? I haven't heard of him for a while.Is he like busy or?
+Tausifa Jan Saleem   20:05So.
+Taha Sabir   20:08Did you hear from Alex?
+Tausifa Jan Saleem   20:09Alex.
+Taha Sabir   20:10Yeah.
+Tausifa Jan Saleem   20:11Uh, I don't, no, no, I haven't. I just...
+Taha Sabir   20:14It's either because Alberto and Veronika both asked for the passwords of the GPA, but Alex didn't, so I was just checking if everything was okay with him.
+Tausifa Jan Saleem   20:23Uh, OK, OK. So, does I mean this not told me that Alex is not coming for the trip, so I thought...
+Taha Sabir   20:25I also added between the report.
+Tausifa Jan Saleem   20:32Maybe he's busy.
+Taha Sabir   20:32Well, yeah, I, I shared, I shared it with you, and I'll keep everything updated on the group chat and on the over.
+Tausifa Jan Saleem   20:40Yeah, great, great. OK, great, great. OK, thank you, Veronika. Thank you, Taha. Have a great day. Bye bye.
+Taha Sabir   20:43Two.Not, I guess, yeah.
+Tausifa Jan Saleem   20:48Bye, bye, bye.
+Veronika Dmitrenko   20:48Big.
+Tausifa Jan Saleem stopped transcription
