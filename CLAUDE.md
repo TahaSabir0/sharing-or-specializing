@@ -36,7 +36,7 @@ depend on it.
 | `references/challenge_results/` | challenge-era ledgers: read-only, never mixed into new results (see its README) |
 | `references/FLARE2026_Hexapus_paper_submitted.pdf` | our challenge paper (cite it) |
 | `data/` | split design (`FLARE2026_data_pipeline_v2.md`), dataset census, holdout composition; `subsets/` for the scaling subsets |
-| `ops/` | compute guide (`cluster-config.md`: current box guide on top, challenge history below); `cluster-executor` agent definition |
+| `ops/` | `cluster-config.md`: the box guide for this project (machine facts: `../MACHINES.md`) |
 | `code/` | all journal code: env, data, train, methods, eval, analysis, configs (see `code/README.md`) |
 | `results/` | `LEDGER.md` (numbers of record), `RUNS.csv` (run registry) and `predictions/` |
 | `transcripts/` | meeting transcripts + `SUMMARY.md` |
@@ -72,12 +72,14 @@ default.
 
 ## Compute and execution
 - Since 2026-10-14 all training and evaluation run on `mbz-yaqub` (Blackwell, **GPU 1 only**).
-  `ws` is used by others: don't run jobs there. Guide: top of `ops/cluster-config.md`.
+  `ws` is reference only: don't run jobs there. Project guide: `ops/cluster-config.md`;
+  machines, access and GPU rules: `../MACHINES.md` (Taha's private workspace guide, single source).
 - **Only Taha launches real runs and holdout evals** (`run_chain.sh`, `run_eval_chain.sh`).
   Everyone else launches GPU work only through `code/train/smoke.sh`, from their own clone in
   `/data/ugrip2026/journal/people/<name>/repo`. Never touch `/data/ugrip2026/journal/repo`
   or other people's runs; never kill a process you didn't start. Check `nvidia-smi -i 1` first.
-- Delegate remote GPU/data work to the `cluster-executor` agent (`ops/cluster-executor.toml`)
+- Delegate remote GPU/data work to the `cluster-executor` agent (shared across projects:
+  `../agents/` in Taha's workspace repo, installed by `../setup.sh`)
   with a concrete task, branch/commit, GPU and budget.
 - Long jobs: launch durably (nohup + log), report PID, log path, ETA and the collection
   command, then return. Don't poll for minutes.

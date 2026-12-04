@@ -9,7 +9,7 @@ box. It takes about an hour. Stuck? Ask Taha in the team chat.
 
 - **Code lives in this repo** (`TahaSabir0/sharing-or-specializing`). You work on your own
   branch, write code on your laptop, push to GitHub.
-- **The GPU is one card**: GPU 1 of the Blackwell box `mbz-yaqub`, until 13 Nov. It runs the
+- **The GPU is one card**: GPU 1 of the Blackwell box `mbz-yaqub`. It runs the
   team's real training runs around the clock, 3 at a time.
 - **You use the box only to test your code**, with one command (`smoke.sh`): a 50-step
   training run plus a tiny eval, ~20–40 minutes. One smoke test at a time for the whole team.

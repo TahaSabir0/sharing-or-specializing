@@ -1,6 +1,6 @@
 #!/bin/bash
 # Run journal_train configs one after another on ONE GPU (durable queue for a card).
-# Default box: mbz-yaqub (Blackwell); our allocation is GPU 1 only (ops/cluster-config.md §B).
+# Default box: mbz-yaqub (Blackwell); our allocation is GPU 1 only (ops/cluster-config.md).
 #   nohup bash code/train/run_chain.sh code/configs/s1/shared_s1337.yaml [more.yaml ...] \
 #       > /data/ugrip2026/journal/runs/chain_gpu1.log 2>&1 &
 # Each run logs to <runs>/<run_id>.log. A failed run is recorded and the chain moves on.
