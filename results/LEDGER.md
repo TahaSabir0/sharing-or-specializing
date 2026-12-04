@@ -1037,3 +1037,57 @@ score_single; malformed 0 everywhere). Epoch 3 = the final adapters above.
   at epoch 3 (the 3-epoch recipe may under-train; same for both arms, so the comparison is fair).
 - Paper wording: descriptive trend (Shared ahead at ≤5% cls data on all seeds; nominal p<0.05, not significant
   after Holm), no difference from 10% up.
+
+---
+
+## External test — OmniMedVQA, both backbones, all arms (2026-12-02)
+
+**Surface: external test (unseen sources), not the holdout.** Tausifa's request 28 Nov. Decks
+`/data/ugrip2026/journal/data/ext/omni_test.jsonl` (DECK_MD5.txt there); OmniMedVQA open-access minus ISIC2019
+(only source overlapping our training images, = BCN20000), ≤250 questions/source (seed 20261128), 100 setup
+questions set aside first. Primary = diagnosis + grading (6,360 q, 33 sources); secondary = other question types
+(6,611 q, 41 sources). Metric: accuracy per source, mean over sources (`code/external/omni_score.py`; free-text
+rule fixed on the setup run 29 Nov, before the test run). Unparsed counts as wrong.
+- Runs: `runs/ext/ext_omni_test_{q35,mg15}_{shared,taskcls,shared48,hydraT,hydraR}_s{1337,2026,42}` +
+  `..._{zsbare,zsprompt}` (34 runs, all eval rc=0, all scored). Eval code: box `deba80d`, adapters = the E1/E2
+  runs, batch 1, protocol unchanged (bare question; ZS-prompt = generic system prompt).
+- Statistics: `code/analysis/ext_bootstrap.py --rows omni_primary omni_secondary --B 10000` (branch
+  `ext-omni-results`; output `results/ext/ext_results.{json,md}`). Two-level paired bootstrap, items
+  stratified by source. **Holm here is over the 2 OmniMedVQA rows only; rerun with all 4 rows when ReXGradient is
+  scored.** Shared − ZS-prompt contrast added 2 Dec after the OmniMedVQA results, before any ReXGradient adapter
+  result (deviation: not in the 28 Nov spec).
+
+Mean ± SD over seeds (ZS: one run):
+
+| Backbone | Row | ZS-bare | ZS-prompt | Shared | TaskLoRA-cls | Shared r48 | Hydra-T | Hydra-R |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Qwen | primary | 0.714 | 0.809 | 0.687 ± .012 | 0.687 ± .012 | 0.455 ± .011 | 0.658 ± .020 | 0.666 ± .011 |
+| Qwen | secondary | 0.888 | 0.921 | 0.888 ± .002 | 0.899 ± .010 | 0.484 ± .010 | 0.889 ± .007 | 0.888 ± .007 |
+| MedGemma | primary | 0.498 | 0.546 | 0.489 ± .013 | 0.462 ± .019 | 0.316 ± .019 | 0.430 ± .035 | 0.402 ± .032 |
+| MedGemma | secondary | 0.658 | 0.724 | 0.521 ± .028 | 0.562 ± .046 | 0.256 ± .027 | 0.477 ± .059 | 0.398 ± .018 |
+
+Contrasts [95% CI], p uncorrected / Holm (2 rows):
+
+| Backbone | Row | TaskLoRA − Shared | Shared − ZS-prompt |
+|---|---|---|---|
+| Qwen | primary | −0.001 [−0.019, +0.018], 0.947 / 0.947 | −0.122 [−0.138, −0.105], 0.0001 / 0.0002 |
+| Qwen | secondary | +0.011 [−0.000, +0.022], 0.054 / 0.108 | −0.033 [−0.042, −0.025], 0.0001 / 0.0002 |
+| MedGemma | primary | −0.027 [−0.051, −0.004], 0.026 / 0.051 | −0.057 [−0.077, −0.037], 0.0001 / 0.0002 |
+| MedGemma | secondary | +0.041 [−0.011, +0.092], 0.133 / 0.133 | −0.203 [−0.235, −0.170], 0.0001 / 0.0002 |
+
+(p = 0.0001 is the floor at B = 10,000.)
+
+Unparsed answers (both groups, % of 12,971, mean over seeds): Qwen ZS-bare 6.6, ZS-prompt 0.0, Shared 0.1,
+TaskLoRA 0.0, Hydra-T 0.3, Hydra-R 0.1, **Shared r48 6.4**; MedGemma ZS-bare 19.1, ZS-prompt 3.4, Shared 1.8,
+TaskLoRA 2.2, Hydra-T 2.9, Hydra-R 4.3, **Shared r48 8.9**.
+
+- **Every adapter is below ZS-prompt on unseen sources**, both backbones, both groups; not a format effect (adapters
+  leave fewer or similar unparsed answers than ZS-prompt). Qwen adapters are also below ZS-bare on primary.
+- TaskLoRA vs Shared: no difference on Qwen; MedGemma primary TaskLoRA behind (does not survive Holm over 2 rows).
+- **Shared r48 collapses** (unlike the holdout, where it matches Shared): its unparsed answers are mostly a single
+  letter outside the options (`E`/`F` on two-option dermoscopy questions ISBI2016/ISIC2018/ISIC2020, `E` on
+  PALM2019): 94/98/99% of unparsed per Qwen run, 84/36/76% per MedGemma run (s1337/s2026/s42; MedGemma s2026: the
+  letter is often followed by garbled text or a repeated word, 177 truncated). Hypothesis, not checked: letter
+  habits from our training decks. Rank-8 Shared does the same rarely (Qwen 7–34 answers, MedGemma 75–324).
+- In the paper repo 2 Dec (§External Test in Experiments and Results, Tables XIII–XIV, Discussion, Limitations);
+  ReXGradient rows left as `\todo`.
