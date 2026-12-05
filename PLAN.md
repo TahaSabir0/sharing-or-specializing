@@ -9,6 +9,14 @@ the research update of 14 Oct 2026 (`references/plan_updates/research_update_202
 the changes marked **(v2)**.
 
 **Changelog**
+- 2026-12-06: **External test, ReXGradient CRIMSON: 12 unscored items dropped from every run (deviation from
+  "every run must cover exactly the same items, else stop")** (Taha). The CRIMSON judge (CRIMSON-medgemma-4b, greedy)
+  returns unparsable JSON on 12 items, all in zero-shot runs (q35_zsbare 8, mg15_zsbare 1, mg15_zsprompt 3: long
+  Markdown answers). A rescore with identical settings gave the same outputs, so the failure is deterministic. The
+  items are dropped from every arm on both backbones so all comparisons stay matched (`ext_bootstrap.py
+  --drop-unscored`, `ce626a2`; dropped keys listed in `ext_results.json`). Matches `crimson_metrics.json`, which
+  already averages over scored items only. No other row is affected. Also: the 8 GREEN runs that hit CUDA OOM were
+  rescored alone on GPU 1 (one GREEN uses 68-74 GB), same command and settings.
 - 2026-11-25: **F4 forced-format decoding run (format analysis, inference only), per Tausifa's 25 Nov spec**
   (Taha; plan `results/format_analysis_plan.md` §F4 v2). All 14 negative-transfer cells of Table VIII
   (μ < −0.05), forced for the source TaskLoRA, the ZS-prompt base and Shared, 3 seeds, holdout. Count `\d{1,5}`,

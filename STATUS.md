@@ -11,8 +11,12 @@ Runs: `results/RUNS.csv`. New teammates: `KICKSTART.md`.
   judge outputs (greedy is deterministic). Cause: CRIMSON-medgemma-4b writes malformed JSON when judging long zero-shot
   Markdown answers (7 "Failed to parse model response as JSON", 1 `KeyError: 'id'`). Also unscored: mg15_zsbare 1,
   mg15_zsprompt 3 -> **12 items, all zero-shot arms**. Run files untouched (backups `*.bak_20261206`; work in
-  `runs/ext/green_rescue/crimson_fix/`). **Decision pending (Taha), a logged deviation either way:** drop the 12 items
-  from every arm (matched, n=3364; recommended) or score failures as 0/minimum; then rerun the bootstrap (CPU, ~35 s).
+  `runs/ext/green_rescue/crimson_fix/`). **Decided 6 Dec (Taha): drop the 12 items from every arm, both backbones**
+  (PLAN changelog 2026-12-06; `ext_bootstrap.py --drop-unscored`, `ce626a2`). **Next: run the bootstrap on the box**
+  (CPU, ~1 min; not run yet: box unreachable 6 Dec, VPN down): copy `code/analysis/ext_bootstrap.py` @ce626a2 (md5
+  0c43ec38…) to `runs/ext/green_rescue/`, run with env flare-blackwell-v5, `--runs /data/ugrip2026/journal/runs/ext
+  --out runs/ext/green_rescue/results_ext --B 10000 --drop-unscored`; then copy results to `results/ext/`, LEDGER,
+  fill the paper's ReXGradient `todo`s.
 - **5 Dec 06:05 (box): ReXGradient scoring 23/34 fully scored** (CRIMSON + GREEN). All 68 ext evals rc=0 (2 Dec).
   The 2 Dec watcher's 3 extra score workers died on CUDA errors within minutes; scoring has run on 3 retry workers
   (started 3 Dec 12:47, logs `runs/ext/scorechain_retry{1,2,3}.log`). 3 runs in progress (mg15 shared48_s42,
