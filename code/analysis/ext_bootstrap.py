@@ -9,6 +9,11 @@ Added 2 Dec (after the OmniMedVQA test results, before any ReXGradient adapter r
 contrast, Shared − ZS-prompt (zero-shot is one deterministic run, so only items are resampled on its
 side), with its own Holm family; and --rows, to run the finished rows only (Holm is then over fewer
 rows than the final table: rerun with all four rows when every run is scored).
+Added 6 Dec (logged deviation, Taha): --drop-unscored. The CRIMSON judge returns unparsable JSON on 12
+ReXGradient items, all in zero-shot runs (long Markdown answers; deterministic, a rescore gives the same
+None). With the flag, an item unscored in ANY run of a row (either backbone) is dropped from EVERY run of
+that row, so all arms and both backbones are compared on the same items; the dropped keys are written to
+ext_results.json. Without it, any unscored item stops the script (the previous behaviour).
 
 Rows and their item scores (every run must cover exactly the same items, else it stops):
   omni_primary    OmniMedVQA diagnosis + grading: accuracy per source, mean over sources;
@@ -21,7 +26,7 @@ Inputs per eval dir: omni_metrics_items.jsonl (omni_score.py), crimson_per_sampl
 (crimson_box.sh), green_metrics_per_sample.jsonl (score_green.py).
 
   python code/analysis/ext_bootstrap.py --runs /data/ugrip2026/journal/runs/ext --out results/ext [--B 10000]
-      [--rows omni_primary omni_secondary]
+      [--rows omni_primary omni_secondary] [--drop-unscored]
 """
 import argparse
 import json
@@ -50,9 +55,7 @@ def load_items(d, row):
     fn, key = (("crimson_per_sample.jsonl", "crimson_score") if row == "rex_crimson"
                else ("green_metrics_per_sample.jsonl", "green_score"))
     it = sorted((json.loads(l) for l in open(os.path.join(d, fn))), key=lambda x: x["sample_key"])
-    sc = np.array([np.nan if x[key] is None else x[key] for x in it], float)
-    if np.isnan(sc).any():
-        raise SystemExit(f"{d}/{fn}: {int(np.isnan(sc).sum())} unscored items; score them before the bootstrap")
+    sc = np.array([np.nan if x[key] is None else x[key] for x in it], float)   # NaN = unscored (checked in main)
     ids = [x["sample_key"] for x in it]
     return ids, np.array([i.split("||")[0] for i in ids]), sc
 
@@ -100,30 +103,54 @@ def main():
     ap.add_argument("--B", type=int, default=10000)
     ap.add_argument("--seed", type=int, default=20261128)
     ap.add_argument("--rows", nargs="+", choices=ROWS, default=ROWS)
+    ap.add_argument("--drop-unscored", action="store_true",
+                    help="drop items unscored in any run of a row from every run of that row (logged deviation)")
     a = ap.parse_args()
     rows = [r for r in ROWS if r in a.rows]
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
-    res = {"B": a.B, "seed": a.seed, "rows": rows, "backbones": {}}
+    res = {"B": a.B, "seed": a.seed, "rows": rows, "drop_unscored": a.drop_unscored, "dropped": {}, "backbones": {}}
     all_p = {}
+    # load every run first: the item set must match across all runs, and unscored items are found per row
+    data = {}                                    # (bb, row) -> (ids, labels, {arm: [scores per seed]})
+    for row in rows:
+        ds = row.split("_")[0]
+        ref_ids, unscored = None, {}
+        for bb in ("q35", "mg15"):
+            labels, scores = None, {}
+            for arm in ARMS:
+                for s in ([None] if arm.startswith("zs") else SEEDS):
+                    d = run_dir(a.runs, ds, bb, arm, s)
+                    ids, lab, sc = load_items(d, row)
+                    if ref_ids is None:
+                        ref_ids = ids
+                    elif ids != ref_ids:
+                        raise SystemExit(f"{bb} {row} {arm} s{s}: item set differs from the first run")
+                    labels = lab
+                    for i in np.where(np.isnan(sc))[0]:
+                        unscored.setdefault(ids[i], []).append(d.name)
+                    scores.setdefault(arm, []).append(sc)
+            data[(bb, row)] = (ref_ids, labels, scores)
+        if unscored and not a.drop_unscored:
+            raise SystemExit(f"{row}: {len(unscored)} unscored items ({sorted({n for v in unscored.values() for n in v})}); "
+                             "score them, or pass --drop-unscored (logged deviation)")
+        if unscored:
+            res["dropped"][row] = unscored
+            keep = np.array([i not in unscored for i in ref_ids])
+            for bb in ("q35", "mg15"):
+                ids, lab, scores = data[(bb, row)]
+                data[(bb, row)] = ([i for i, k in zip(ids, keep) if k], lab[keep],
+                                   {arm: [x[keep] for x in v] for arm, v in scores.items()})
+            print(f"{row}: dropped {len(unscored)} unscored items from every run ({int(keep.sum())} kept)")
     for bb in ("q35", "mg15"):
         R = {}
         for row in rows:
             ds = row.split("_")[0]
-            ref_ids = labels = None
-            scores = {}
-            for arm in ARMS:
-                for s in ([None] if arm.startswith("zs") else SEEDS):
-                    ids, lab, sc = load_items(run_dir(a.runs, ds, bb, arm, s), row)
-                    if ref_ids is None:
-                        ref_ids, labels = ids, lab
-                    elif ids != ref_ids:
-                        raise SystemExit(f"{bb} {row} {arm} s{s}: item set differs from the first run")
-                    scores.setdefault(arm, []).append(sc)
+            ref_ids, labels, scores = data[(bb, row)]
             des = Design(labels, clustered=ds == "rex")
             cell = {arm: {"mean": float(np.mean([des.stat(x) for x in v])),
                           "sd": float(np.std([des.stat(x) for x in v], ddof=1)) if len(v) > 1 else None,
                           "per_seed": [des.stat(x) for x in v]} for arm, v in scores.items()}
-            R[row] = {"n_items": len(ref_ids), "n_units": len(des.keys), "arms": cell}
+            R[row] = {"n_items": len(ref_ids), "n_dropped": len(res["dropped"].get(row, {})), "n_units": len(des.keys), "arms": cell}
             for cb, ca in CONTRASTS:
                 rng = np.random.default_rng(a.seed)
                 A, Bv = scores[ca], scores[cb]
@@ -161,6 +188,9 @@ def main():
             lines.append(f"| {names[row]} | " + " | ".join(f(k) for k in ARMS) + "".join(
                 f" | {t['diff']:+.3f} [{t['ci95'][0]:+.3f}, {t['ci95'][1]:+.3f}] | {t['p']:.4f} / {t['p_holm_backbone']:.4f}"
                 for t in cs) + " |")
+    for row, u in res["dropped"].items():
+        lines.append(f"\n{names[row]}: {len(u)} items unscored in at least one run were dropped from every run "
+                     f"(--drop-unscored; runs: {', '.join(sorted({n for v in u.values() for n in v}))}).")
     (out / "ext_results.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
 
