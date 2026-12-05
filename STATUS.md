@@ -7,8 +7,12 @@ Runs: `results/RUNS.csv`. New teammates: `KICKSTART.md`.
 - **6 Dec 01:22 (box): GREEN rescue done, 34/34 runs have GREEN** (8 rescued runs rc=0, n=3376, 0 unscored; finished
   5 Dec 20:39; summary `runs/ext/green_rescue/done_report.txt`). **Bootstrap failed (rc=1), no results:**
   `ext_rex_test_q35_zsbare/crimson_per_sample.jsonl` has 8 CRIMSON items unscored (n_none=8 of 3376), and the
-  bootstrap refuses NaNs. Decision pending (Taha): rescore those 8 CRIMSON items (short GPU job) or log as a
-  deviation, then rerun the bootstrap (CPU, ~35 s; command in `green_rescue.sh`).
+  bootstrap refuses NaNs. **Rescore tried 6 Dec (9 min GPU 1, same `crimson_box.sh` settings): 0/8 scored**, identical
+  judge outputs (greedy is deterministic). Cause: CRIMSON-medgemma-4b writes malformed JSON when judging long zero-shot
+  Markdown answers (7 "Failed to parse model response as JSON", 1 `KeyError: 'id'`). Also unscored: mg15_zsbare 1,
+  mg15_zsprompt 3 -> **12 items, all zero-shot arms**. Run files untouched (backups `*.bak_20261206`; work in
+  `runs/ext/green_rescue/crimson_fix/`). **Decision pending (Taha), a logged deviation either way:** drop the 12 items
+  from every arm (matched, n=3364; recommended) or score failures as 0/minimum; then rerun the bootstrap (CPU, ~35 s).
 - **5 Dec 06:05 (box): ReXGradient scoring 23/34 fully scored** (CRIMSON + GREEN). All 68 ext evals rc=0 (2 Dec).
   The 2 Dec watcher's 3 extra score workers died on CUDA errors within minutes; scoring has run on 3 retry workers
   (started 3 Dec 12:47, logs `runs/ext/scorechain_retry{1,2,3}.log`). 3 runs in progress (mg15 shared48_s42,
