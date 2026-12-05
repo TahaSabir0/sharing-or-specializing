@@ -1,9 +1,28 @@
 # Status
 
-**Updated 2026-12-03.** Plan: `PLAN.md` v2 (team and rules: §7). Numbers: `results/LEDGER.md`.
+**Updated 2026-12-05.** Plan: `PLAN.md` v2 (team and rules: §7). Numbers: `results/LEDGER.md`.
 Runs: `results/RUNS.csv`. New teammates: `KICKSTART.md`.
 
 ## Where we are
+- **6 Dec 01:22 (box): GREEN rescue done, 34/34 runs have GREEN** (8 rescued runs rc=0, n=3376, 0 unscored; finished
+  5 Dec 20:39; summary `runs/ext/green_rescue/done_report.txt`). **Bootstrap failed (rc=1), no results:**
+  `ext_rex_test_q35_zsbare/crimson_per_sample.jsonl` has 8 CRIMSON items unscored (n_none=8 of 3376), and the
+  bootstrap refuses NaNs. Decision pending (Taha): rescore those 8 CRIMSON items (short GPU job) or log as a
+  deviation, then rerun the bootstrap (CPU, ~35 s; command in `green_rescue.sh`).
+- **5 Dec 06:05 (box): ReXGradient scoring 23/34 fully scored** (CRIMSON + GREEN). All 68 ext evals rc=0 (2 Dec).
+  The 2 Dec watcher's 3 extra score workers died on CUDA errors within minutes; scoring has run on 3 retry workers
+  (started 3 Dec 12:47, logs `runs/ext/scorechain_retry{1,2,3}.log`). 3 runs in progress (mg15 shared48_s42,
+  hydraT_s2026, hydraR_s42; done ~11:00). **8 runs have CRIMSON but GREEN failed on CUDA OOM** (other processes held
+  67-77 GB): mg15 hydraR_s1337/s2026; q35 hydraR_s42, hydraT_s2026, shared_s42, taskreport_s1337/s42, zsprompt;
+  their stale `.score_claim` dirs block retries. **GREEN rescue launched 5 Dec 11:37 (Taha approved):** retry workers
+  had exited rc=0 (26/34 scored); stale claims renamed `.score_claim.oom_20261205`; script
+  `runs/ext/green_rescue/green_rescue.sh` (PID 4190690, log `green_rescue.log`, `worker{1,2}.log`) runs GREEN only
+  (same command as the chain, no CRIMSON) on the 8 runs, **one at a time** via a GPU lock: one GREEN uses 68-74 GB, so
+  two can't share the card (likely cause of the OOMs). ~65 min/run, ETA ~21:00 box 5 Dec. Then, only if all 34 are OK:
+  `ext_bootstrap.py` from `main` f3872a6 (box repo is at deba80d, older script) on all 4 rows, Holm over 4, B 10000 ->
+  `runs/ext/green_rescue/results_ext/ext_results.{json,md}`; per-run summary `done_report.txt`. **Next:** copy results
+  into `results/ext/`, LEDGER entry (note the f3872a6 script on deba80d outputs; 8 rescued runs scored alone on the
+  card), fill the paper's ReXGradient `todo`s. Note: ext run outputs live in `/data/ugrip2026/journal/runs/ext/`.
 - **3 Dec: moving to a Mac.** Everything is on GitHub; `main` has all records. Only open branch: `format-analysis`
   has one WIP commit (`format_paper.py` table formatting tweaks, unfinished, not merged). Worktrees, `~/.claude`
   (memory notes) and SSH keys for the box are local to the old Windows machine and must be set up again.
