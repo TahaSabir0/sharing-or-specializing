@@ -4,11 +4,17 @@
 Runs: `results/RUNS.csv`. New teammates: `KICKSTART.md`.
 
 ## Where we are
-- **5 Dec: ReXGradient external results are INVALID: every model saw a blank white image.** All 1,561 ReXGradient
-  images are 16-bit PNGs; `Image.open().convert("RGB")` clips them to 99.3% white. OmniMedVQA is fine (8-bit).
-  Found while investigating the GREEN vs CRIMSON disagreement (LEDGER, last entry). **Do not fill the paper's
-  ReXGradient `todo`s.** Next: convert the images to 8-bit, rebuild the deck, rerun the 34 Rex evals + scoring (GPU 1,
-  needs Taha's go).
+- **5 Dec: ReXGradient external results were INVALID (every model saw a blank white image); RERUN RUNNING.**
+  All ReXGradient images are 16-bit PNGs; `Image.open().convert("RGB")` clipped them to 99.3% white (OmniMedVQA is
+  8-bit, fine; LEDGER last entry). Fix: `code/external/rex_to8bit.py` wrote 8-bit copies (linear /257; every image
+  spans 0-65535) to `people/taha/ext/rexgradient/imgs/png8/` and new decks `data/ext/rex_{test,setup}_8bit.jsonl`
+  (md5 75f75395… / 1d271f98…; old decks untouched). 5 of 1,713 images are corrupted in the source itself (inverted,
+  blown out; lateral views; 18 test questions, 5 studies): kept, every arm sees the same input. Sanity check on 10
+  setup questions passed (Qwen TaskLoRA now names real abnormalities). Invalid folders moved to
+  `runs/ext/_invalid_16bit_20261205/`. **Launched 6 Dec 02:40 box** (`3ce84f7`): `code/eval/run_rexfix.sh`
+  (PID 322382, log `runs/ext/rexfix.log`): 3 eval chains (`rexfix_chain{1,2,3}.txt`, 34 jobs, ~20 h) -> 2 score
+  workers (GREEN one at a time via lock; ~1-1.5 days) -> `ext_bootstrap.py --drop-unscored` -> 
+  `runs/ext/rexfix_results/`. ETA ~8 Dec. **Do not fill the paper's ReXGradient `todo`s until then.**
 - **6 Dec 01:22 (box): GREEN rescue done, 34/34 runs have GREEN** (8 rescued runs rc=0, n=3376, 0 unscored; finished
   5 Dec 20:39; summary `runs/ext/green_rescue/done_report.txt`). **Bootstrap failed (rc=1), no results:**
   `ext_rex_test_q35_zsbare/crimson_per_sample.jsonl` has 8 CRIMSON items unscored (n_none=8 of 3376), and the
