@@ -1091,3 +1091,60 @@ TaskLoRA 2.2, Hydra-T 2.9, Hydra-R 4.3, **Shared r48 8.9**.
   habits from our training decks. Rank-8 Shared does the same rarely (Qwen 7–34 answers, MedGemma 75–324).
 - In the paper repo 2 Dec (§External Test in Experiments and Results, Tables XIII–XIV, Discussion, Limitations);
   ReXGradient rows left as `\todo`.
+
+## External test — ReXGradient + all 4 rows, both backbones, all arms (2026-12-06)
+
+**Surface: external test (unseen sources), not the holdout.** ReXGradient: 1,000 test studies (one per patient),
+FLARE's IU region questions, 3,376 questions, 999 studies with questions; metrics CRIMSON (`crimson_box.sh`,
+CRIMSON-medgemma-4b) and GREEN (`score_green.py`), mean over questions, resampled by study.
+- Runs: `runs/ext/ext_rex_test_{q35,mg15}_{shared,taskreport,shared48,hydraT,hydraR}_s{1337,2026,42}` +
+  `..._{zsbare,zsprompt}` (34 runs, eval rc=0 2 Dec, box `deba80d`). Scoring finished 5 Dec 20:39.
+- **8 runs' GREEN rescored alone on GPU 1** (`runs/ext/green_rescue/`, same command as the score chain): they had
+  hit CUDA OOM on 2–4 Dec because one GREEN process uses 68–74 GB and 2–3 ran together. Greedy, so run conditions
+  should not change scores.
+- **Deviation (PLAN changelog 2026-12-06): 12 CRIMSON items dropped from every run**, both backbones (n 3,364 of
+  3,376 for the CRIMSON row; GREEN keeps all 3,376). The judge returns unparsable JSON on them, all in zero-shot runs
+  (q35_zsbare 8, mg15_zsbare 1, mg15_zsprompt 3; long Markdown answers); a rescore with identical settings gave the
+  same outputs. Keys listed in `ext_results.json` → `dropped`.
+- Statistics: `code/analysis/ext_bootstrap.py --B 10000 --drop-unscored` (`ce626a2`, run on the box 6 Dec on the
+  `deba80d` score outputs); output `results/ext/ext_results.{json,md}` (md5 aec5dc62… / 1ebbaba8…). **All 4 rows;
+  Holm over the 4 rows of a backbone** (replaces the 2-row Holm of 2026-12-02; OmniMedVQA means unchanged).
+
+ReXGradient, mean ± SD over seeds (ZS: one run):
+
+| Backbone | Metric | ZS-bare | ZS-prompt | Shared | TaskLoRA-report | Shared r48 | Hydra-T | Hydra-R |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Qwen | CRIMSON | 0.554 | 0.747 | 0.793 ± .005 | 0.802 ± .000 | 0.802 ± .000 | 0.802 ± .000 | 0.802 ± .001 |
+| Qwen | GREEN | 0.660 | 0.522 | 0.521 ± .002 | 0.603 ± .002 | 0.542 ± .015 | 0.607 ± .003 | 0.595 ± .005 |
+| MedGemma | CRIMSON | 0.665 | 0.658 | 0.802 ± .000 | 0.802 ± .000 | 0.802 ± .000 | 0.802 ± .000 | 0.802 ± .000 |
+| MedGemma | GREEN | 0.479 | 0.482 | 0.605 ± .014 | 0.573 ± .035 | 0.532 ± .010 | 0.581 ± .026 | 0.567 ± .040 |
+
+Contrasts [95% CI], p uncorrected / Holm (4 rows per backbone):
+
+| Backbone | Row | TaskLoRA − Shared | Shared − ZS-prompt |
+|---|---|---|---|
+| Qwen | Omni primary | −0.001 [−0.019, +0.018], 0.947 / 0.947 | −0.122 [−0.138, −0.105], 0.0001 / 0.0004 |
+| Qwen | Omni secondary | +0.011 [−0.000, +0.022], 0.054 / 0.108 | −0.033 [−0.042, −0.025], 0.0001 / 0.0004 |
+| Qwen | Rex CRIMSON | +0.009 [+0.004, +0.016], 0.003 / 0.010 | +0.046 [+0.035, +0.056], 0.0001 / 0.0004 |
+| Qwen | Rex GREEN | +0.083 [+0.074, +0.091], 0.0001 / 0.0004 | −0.001 [−0.016, +0.014], 0.914 / 0.914 |
+| MedGemma | Omni primary | −0.027 [−0.051, −0.004], 0.026 / 0.102 | −0.057 [−0.077, −0.037], 0.0001 / 0.0004 |
+| MedGemma | Omni secondary | +0.041 [−0.011, +0.092], 0.133 / 0.267 | −0.203 [−0.235, −0.170], 0.0001 / 0.0004 |
+| MedGemma | Rex CRIMSON | +0.000 [−0.000, +0.001], 0.548 / 0.548 | +0.144 [+0.130, +0.158], 0.0001 / 0.0004 |
+| MedGemma | Rex GREEN | −0.032 [−0.067, +0.003], 0.081 / 0.242 | +0.123 [+0.102, +0.143], 0.0001 / 0.0004 |
+
+(p = 0.0001 is the floor at B = 10,000.)
+
+- **CRIMSON is at its ceiling for trained arms** (0.802 for every trained arm but Qwen Shared, SD ≈ 0): as on the
+  setup run (29 Nov, 0.773 each), CRIMSON is near-binary on short region answers, most references are normal and
+  every trained arm answers normal. The Qwen CRIMSON TaskLoRA − Shared (+0.009, Holm 0.010) is significant but
+  sits at that ceiling: Shared is the only trained arm below it. **Read the ReXGradient arms through GREEN**;
+  report CRIMSON with the ceiling noted (as planned 29 Nov).
+- **GREEN, Qwen: TaskLoRA-report ahead of Shared (+0.083, Holm 0.0004)**, the one external contrast where
+  specializing clearly wins; Hydra-T/R are level with TaskLoRA. Shared is level with ZS-prompt, and **ZS-bare has
+  the best Qwen GREEN (0.660)**: unlike OmniMedVQA, here trained arms do not beat the untrained base on GREEN.
+- **GREEN, MedGemma: every trained arm beats ZS** (Shared − ZS-prompt +0.123, Holm 0.0004); TaskLoRA vs Shared
+  level after Holm.
+- Overall Shared − ZS-prompt: below ZS on OmniMedVQA (both backbones) but above it on ReXGradient, except Qwen
+  GREEN (level).
+- Next: fill the paper's ReXGradient `\todo`s (Tables XIII–XIV, results paragraph, discussion, conclusion,
+  abstract sentence).
