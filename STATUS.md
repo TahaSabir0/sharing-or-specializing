@@ -4,6 +4,11 @@
 Runs: `results/RUNS.csv`. New teammates: `KICKSTART.md`.
 
 ## Where we are
+- **5 Dec: ReXGradient external results are INVALID: every model saw a blank white image.** All 1,561 ReXGradient
+  images are 16-bit PNGs; `Image.open().convert("RGB")` clips them to 99.3% white. OmniMedVQA is fine (8-bit).
+  Found while investigating the GREEN vs CRIMSON disagreement (LEDGER, last entry). **Do not fill the paper's
+  ReXGradient `todo`s.** Next: convert the images to 8-bit, rebuild the deck, rerun the 34 Rex evals + scoring (GPU 1,
+  needs Taha's go).
 - **6 Dec 01:22 (box): GREEN rescue done, 34/34 runs have GREEN** (8 rescued runs rc=0, n=3376, 0 unscored; finished
   5 Dec 20:39; summary `runs/ext/green_rescue/done_report.txt`). **Bootstrap failed (rc=1), no results:**
   `ext_rex_test_q35_zsbare/crimson_per_sample.jsonl` has 8 CRIMSON items unscored (n_none=8 of 3376), and the

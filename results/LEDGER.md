@@ -1148,3 +1148,19 @@ Contrasts [95% CI], p uncorrected / Holm (4 rows per backbone):
   GREEN (level).
 - Next: fill the paper's ReXGradient `\todo`s (Tables XIII–XIV, results paragraph, discussion, conclusion,
   abstract sentence).
+
+## !! ReXGradient external test INVALID: models saw blank images (found 2026-12-05)
+
+**All ReXGradient numbers above (2026-12-06 entry, and the 29 Nov setup run) are invalid. Do not use them.**
+OmniMedVQA rows are not affected.
+- Every ReXGradient image (1,561 of 1,561 in `data/ext/rex_test.jsonl`) is a **16-bit PNG** (`mode=I;16`,
+  0-65535). Our loaders (`journal_render.py:53`, `infer_single_adapter.py:217`) do `Image.open(p).convert("RGB")`,
+  which clips 16-bit values to 255: **99.3% of pixels become pure white**, so every arm answered blind.
+  Training/holdout IU X-ray images are 8-bit (`L`), OmniMedVQA images are 8-bit (RGB/L/RGBA/P): not affected.
+- How it showed: Qwen ZS-bare describes the image as "processed / segmented / a mask / inverted" in 738 of 3,376
+  answers; every trained arm answers "normal" (its prior), hence the CRIMSON ceiling of 0.802; GREEN and CRIMSON
+  disagree because they grade blind guesses (long hallucinated answers vs short "normal" ones) differently.
+- Side finding (metric, holds regardless): GREEN barely counts invented findings in long answers (0.3-0.5 false-report
+  errors per answer for Qwen ZS-bare; 82 items GREEN = 1.0 with CRIMSON < 0). Probe: `code/analysis/green_crimson_probe.py`.
+- Fix: rebuild the deck with 8-bit copies of the images (scale 0-65535 -> 0-255), new deck md5, then rerun the 34
+  ReXGradient evals and their CRIMSON + GREEN scoring (needs GPU 1, Taha's go).
