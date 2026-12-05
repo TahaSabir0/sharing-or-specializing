@@ -32,7 +32,10 @@ score_one() {  # NAME OUT DECK
         python code/external/omni_score.py --pred "$OUT/cls.jsonl" --deck "$DECK" --out "$OUT/omni_metrics.json"; } || RC=$? ;;
     ext_rex_*)
       [ -f "$OUT/crimson_per_sample.jsonl" ] || GPU=$GPU bash code/eval/crimson_box.sh "$OUT" || RC=$?
-      [ -f "$OUT/green_metrics_per_sample.jsonl" ] || CUDA_VISIBLE_DEVICES=$GPU HF_HUB_OFFLINE=1 "$GREEN_PY" \
+      # One GREEN at a time on the card (one GREEN process uses 68-74 GB; two together hit CUDA OOM, 2-4 Dec):
+      # workers share the lock file GREEN_LOCK; CRIMSON is not locked.
+      [ -f "$OUT/green_metrics_per_sample.jsonl" ] || flock "${GREEN_LOCK:-/data/ugrip2026/journal/runs/ext/.green.lock}" \
+          env CUDA_VISIBLE_DEVICES=$GPU HF_HUB_OFFLINE=1 "$GREEN_PY" \
           code/eval/score_green.py --pred "$OUT/reportgen_pairs.jsonl" --out "$OUT/green_metrics.json" || RC=$? ;;
   esac
   [ $RC -eq 0 ] && touch "$OUT/.scored"
